@@ -48,7 +48,7 @@ fi
 
 # --- Welt vorbereiten: .mcworld/.zip ist ein ZIP mit level.dat + db/ -------
 TMP=""
-cleanup() { [ -n "$TMP" ] && rm -rf "$TMP"; }
+cleanup() { if [ -n "$TMP" ]; then rm -rf "$TMP"; fi; }
 trap cleanup EXIT
 if [ -f "$WORLD_IN" ]; then
   TMP="$(mktemp -d)"
