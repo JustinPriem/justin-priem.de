@@ -170,6 +170,8 @@ def main():
         "spawn-protection": "0",
         "sync-chunk-writes": "false",
         "max-tick-time": "-1",
+        # Sonst pausiert der Server nach 60 s ohne Spieler und erzeugt nichts mehr.
+        "pause-when-empty-seconds": "-1",
         "enable-query": "false",
         "enable-rcon": "false",
     }
