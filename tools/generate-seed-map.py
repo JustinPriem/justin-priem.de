@@ -42,6 +42,7 @@ BUILD = os.path.join(ROOT, ".build", "mcserver")
 INFO = os.path.join(ROOT, "minecraft", "map-info.js")
 MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 BATCH = 16  # Chunks pro Seite: 16x16 = 256, das Maximum von /forceload
+BATCH_TIMEOUT = 60  # Sekunden, die ein Abschnitt höchstens brauchen sollte
 
 
 def log(msg):
@@ -197,7 +198,19 @@ def main():
         mx, mz = (bx0 + bx1) // 2, (bz0 + bz1) // 2
         points = [(bx0, bz0), (bx1, bz0), (bx0, bz1), (bx1, bz1), (mx, mz)]
         time.sleep(1)
+        # Selten meldet ein Chunk nie "fertig". Nach einer Weile die
+        # Markierung einmal erneuern und dann trotzdem weitermachen: Das
+        # Gelände ist zu dem Zeitpunkt längst erzeugt und gespeichert.
+        deadline = time.time() + BATCH_TIMEOUT
+        retried = False
         while not srv.all_loaded(points):
+            if time.time() > deadline:
+                if retried:
+                    log(f"Abschnitt {i} meldet nicht alle Chunks als fertig, mache weiter.")
+                    break
+                srv.send("forceload remove all")
+                srv.send(f"forceload add {bx0} {bz0} {bx1} {bz1}")
+                deadline, retried = time.time() + BATCH_TIMEOUT, True
             time.sleep(2)
         srv.send("forceload remove all")
         if i % 8 == 0 or i == len(batches):
