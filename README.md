@@ -105,6 +105,55 @@ Ein Eintrag pro Foto mit Datum (`YYYY-MM-DD`, wichtig für die Sortierung)
 und optionaler Bildunterschrift. Fotos unter `assets/raya/` ablegen und im
 Feld `src` verlinken.
 
+### Minecraft Realm-Karte
+→ `minecraft.html` (verlinkt von `gaming.html`), Karte unter `minecraft/map/`
+
+Realms erlaubt keine Plugins, deshalb gibt es keine Live-Karte. Stattdessen
+wird eine Sicherung der Welt als statische Webkarte gerendert (mit
+[uNmINeD](https://unmined.net), kostenlos für private Nutzung). Die Karte
+zeigt den Stand der letzten Sicherung; zum Aktualisieren einfach die
+Schritte wiederholen.
+
+1. **Welt herunterladen** (Bedrock, z. B. am PC): Realm → Bearbeiten
+   (Stift) → Realm-Einstellungen → „Welt herunterladen“. Die Welt landet als
+   lokale Welt in der Weltenliste. Dort Bearbeiten → „Welt exportieren“ →
+   ergibt eine `.mcworld`-Datei.
+2. **Karte rendern** (Linux/macOS, im Repo-Ordner):
+
+   ```bash
+   tools/render-minecraft-map.sh ~/Downloads/Realm.mcworld
+   ```
+
+   Nur einen Ausschnitt rendern (hält die Karte klein), hier 2000×2000
+   Blöcke um den Spawn:
+
+   ```bash
+   tools/render-minecraft-map.sh ~/Downloads/Realm.mcworld --area='b((-1000,-1000),(1000,1000))'
+   ```
+
+   Das Skript lädt uNmINeD beim ersten Mal nach `.build/` (wird nicht
+   committet), schreibt die Karte nach `minecraft/map/` und das Datum nach
+   `minecraft/map-info.js`.
+
+   **Unter Windows:** `.mcworld` in `.zip` umbenennen und entpacken, die
+   uNmINeD-CLI für Windows von unmined.net laden und im Repo-Ordner
+   ausführen:
+
+   ```
+   unmined-cli.exe web render --world="C:\Pfad\zur\entpackten\Welt" --output="minecraft\map" --imageformat=webp --webp-format=lossy --webp-quality=80 --zoomin=1 --shadows=true -c
+   ```
+
+   Danach `minecraft/map-info.js` mit dem Datum anlegen bzw. anpassen:
+   `window.MC_MAP_INFO = { updated: "2026-12-17" };`
+3. **Ansehen:** `python3 -m http.server` starten und
+   `http://localhost:8000/minecraft.html` öffnen.
+4. **Veröffentlichen:** `minecraft/` committen und pushen.
+
+Hinweise: GitHub Pages erlaubt rund 1 GB pro Seite. Wird die Karte zu groß,
+mit `--area` nur den bespielten Bereich rendern. Spieler-Positionen und
+Gamertags werden absichtlich nicht exportiert. Und da die Karte öffentlich
+ist, kurz mit den Mitspielern abklären, dass ihre Basen sichtbar sein dürfen.
+
 ---
 
 ## 3. Eigene Bilder einbinden
@@ -155,6 +204,7 @@ gaming.html          Gaming-Sektion
 cycling.html         Radfahren-Sektion (Kartenübersicht)
 tour.html            Tour-Detailseite (?id=…, verlinkt von jeder Karte)
 raya.html            Raya-Sektion
+minecraft.html       Minecraft Realm-Karte (bindet minecraft/map/ ein)
 unbesiegbar.html     Mini-Spiel, komplett eigenständig (eigenes CSS/JS im File)
 css/
   base.css            gemeinsamer Reset + Footer-Grundgerüst
@@ -162,6 +212,7 @@ css/
   gaming.css           Theme für gaming.html
   cycling.css          Theme für cycling.html + tour.html
   raya.css             Theme für raya.html
+  minecraft.css        Kartenrahmen für minecraft.html (baut auf gaming.css auf)
 js/
   socials.js          zentrale Social-Links + Footer-Rendering
   gaming-data.js / gaming.js     (GAMES + Render-Logik)
@@ -169,6 +220,12 @@ js/
   route-spark.js       geteiltes Höhenprofil-Icon (cycling.js + tour.js)
   tour.js              Render-Logik der Tour-Detailseite
   raya-data.js / raya.js         (RAYA_PHOTOS + Render-Logik)
+  minecraft.js         bindet die gerenderte Karte ein (oder zeigt Platzhalter)
+minecraft/
+  map/                 von uNmINeD erzeugte Webkarte (Viewer + Kacheln)
+  map-info.js          Datum der letzten Karte (schreibt das Render-Skript)
+tools/
+  render-minecraft-map.sh   rendert eine .mcworld nach minecraft/map/
 admin/
   index.html           Login (Passwort + GitHub-Token)
   dashboard.html        Admin-Oberfläche (Games/Touren/Raya verwalten)

@@ -234,6 +234,22 @@ body {
   margin: 0;
 }
 
+/* Link zur Realm-Karte (minecraft.html) */
+.gm-maplink {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1.8rem;
+  padding: .55rem 1rem;
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .78rem;
+  color: var(--cyan);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.gm-maplink:hover { border-color: var(--cyan); box-shadow: 0 0 18px -6px var(--cyan); }
+
 /* Footer im Dark-HUD-Look */
 .footer-name { color: var(--text); font-family: "Chakra Petch", sans-serif; }
 .footer-tag, .social-link { color: var(--text-dim); font-family: "JetBrains Mono", monospace; }

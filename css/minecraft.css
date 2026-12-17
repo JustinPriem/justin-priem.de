@@ -1,0 +1,80 @@
+/* Realm-Karte: nutzt das Gaming-Theme (gaming.css) und ergänzt nur den Kartenrahmen. */
+.mc-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: .78rem;
+  color: var(--text-dim);
+  margin: 0;
+}
+.mc-meta strong { color: var(--cyan); font-weight: 500; }
+
+.mc-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(78vh, 820px);
+  min-height: 420px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px -30px rgba(51,231,255,.45);
+}
+.mc-frame:fullscreen { height: 100vh; border-radius: 0; }
+
+.mc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .6rem .9rem;
+  border-bottom: 1px solid var(--panel-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: .75rem;
+}
+.mc-label { color: var(--cyan); letter-spacing: .05em; }
+.mc-actions { display: flex; gap: .5rem; }
+.mc-btn {
+  background: transparent;
+  border: 1px solid var(--panel-line);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: .3rem .8rem;
+  font-family: inherit;
+  font-size: .72rem;
+  transition: color .2s ease, border-color .2s ease;
+}
+.mc-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+#mc-map { flex: 1; width: 100%; border: 0; background: #000; }
+
+#mc-map[hidden] { display: none; }
+
+.mc-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: .9rem;
+  background:
+    repeating-linear-gradient(135deg, rgba(51,231,255,.04) 0 2px, transparent 2px 12px),
+    var(--panel);
+}
+.mc-empty[hidden] { display: none; }
+.mc-empty-title {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--amber);
+  font-size: .95rem;
+}
+.mc-empty p { margin: 0; max-width: 420px; line-height: 1.5; }
+.mc-empty code { color: var(--text); }
+
+@media (max-width: 560px) {
+  .mc-label { display: none; }
+  .mc-toolbar { justify-content: flex-end; }
+}
