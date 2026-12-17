@@ -6,6 +6,15 @@
   margin: 0;
 }
 .mc-meta strong { color: var(--cyan); font-weight: 500; }
+.mc-note {
+  color: var(--text-dim);
+  max-width: 560px;
+  font-size: .85rem;
+  line-height: 1.55;
+  margin: .9rem 0 0;
+  padding-left: .8rem;
+  border-left: 2px solid var(--amber);
+}
 
 .mc-frame {
   position: relative;

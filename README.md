@@ -149,6 +149,20 @@ Schritte wiederholen.
    `http://localhost:8000/minecraft.html` öffnen.
 4. **Veröffentlichen:** `minecraft/` committen und pushen.
 
+**Ohne Weltdatei, nur aus dem Seed** (so ist die aktuelle Karte entstanden):
+Wenn sich die Realm-Welt nicht als Datei holen lässt, erzeugt
+`tools/generate-seed-map.py` die Welt aus dem Seed mit dem offiziellen
+Minecraft-Server (Java Edition) und rendert sie:
+
+```bash
+python3 tools/generate-seed-map.py -8206196999277064760 --radius 1024
+```
+
+Das zeigt nur die natürliche Landschaft, keine Bauten. Gelände und Biome
+stimmen seit 1.18 zwischen Java und Bedrock überein, Dörfer und andere
+Strukturen nicht. Das Skript akzeptiert die Minecraft-EULA, braucht Java 25
+(Minecraft 26.x) und für 2048 × 2048 Blöcke etwa 10–15 Minuten.
+
 Hinweise: GitHub Pages erlaubt rund 1 GB pro Seite. Wird die Karte zu groß,
 mit `--area` nur den bespielten Bereich rendern. Spieler-Positionen und
 Gamertags werden absichtlich nicht exportiert. Und da die Karte öffentlich
@@ -226,6 +240,7 @@ minecraft/
   map-info.js          Datum der letzten Karte (schreibt das Render-Skript)
 tools/
   render-minecraft-map.sh   rendert eine .mcworld nach minecraft/map/
+  generate-seed-map.py      erzeugt die Welt aus dem Seed und rendert sie
 admin/
   index.html           Login (Passwort + GitHub-Token)
   dashboard.html        Admin-Oberfläche (Games/Touren/Raya verwalten)

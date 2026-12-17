@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Rendert die Bedrock-Welt unseres Realms als Webkarte nach minecraft/map/.
+# Rendert eine Minecraft-Welt als Webkarte nach minecraft/map/.
+# Bedrock (.mcworld, gezippter Weltordner oder Ordner) oder Java (Weltordner
+# mit region/, z. B. von tools/generate-seed-map.py).
 #
 # Aufruf:
 #   tools/render-minecraft-map.sh <welt.mcworld | Weltordner> [--area=...]
@@ -44,7 +46,7 @@ if [ -z "$CLI" ]; then
   chmod +x "$CLI"
 fi
 
-# --- Welt vorbereiten: .mcworld ist ein ZIP mit level.dat + db/ ------------
+# --- Welt vorbereiten: .mcworld/.zip ist ein ZIP mit level.dat + db/ -------
 TMP=""
 cleanup() { [ -n "$TMP" ] && rm -rf "$TMP"; }
 trap cleanup EXIT
@@ -56,8 +58,8 @@ if [ -f "$WORLD_IN" ]; then
 else
   WORLD="$WORLD_IN"
 fi
-if [ ! -f "$WORLD/level.dat" ] || [ ! -d "$WORLD/db" ]; then
-  echo "Keine Bedrock-Welt gefunden (level.dat und db/ fehlen) in: $WORLD_IN" >&2
+if [ ! -f "$WORLD/level.dat" ] || { [ ! -d "$WORLD/db" ] && [ ! -d "$WORLD/region" ] && [ ! -d "$WORLD/dimensions" ]; }; then
+  echo "Keine Minecraft-Welt gefunden (level.dat und db/, region/ oder dimensions/ fehlen) in: $WORLD_IN" >&2
   exit 1
 fi
 
@@ -73,6 +75,8 @@ mkdir -p "$OUT"
   --imageformat=webp --webp-format=lossy --webp-quality=80 \
   --zoomin=1 \
   --shadows=true \
+  --background='#0D1220' \
+  --showgrid=false \
   -c \
   "$@"
 

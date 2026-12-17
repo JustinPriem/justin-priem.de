@@ -15,15 +15,29 @@
 
   map.src = "minecraft/map/index.html";
 
-  if (info.updated) {
-    const meta = document.getElementById("mc-meta");
-    const date = new Date(info.updated + "T00:00:00");
-    const text = isNaN(date) ? info.updated
-      : date.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
-    meta.innerHTML = "Stand der Karte: <strong></strong>";
-    meta.querySelector("strong").textContent = text;
-    meta.hidden = false;
+  const meta = document.getElementById("mc-meta");
+  const parts = [];
+  if (info.source === "seed") {
+    parts.push(["Gelände aus dem Seed", null]);
+    if (info.version) parts.push(["Minecraft", info.version]);
+    if (info.size) parts.push(["Ausschnitt", `${info.size.toLocaleString("de-DE")} × ${info.size.toLocaleString("de-DE")} Blöcke`]);
+    document.getElementById("mc-note").hidden = false;
   }
+  if (info.updated) {
+    const date = new Date(info.updated + "T00:00:00");
+    parts.push(["Stand", isNaN(date) ? info.updated
+      : date.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })]);
+  }
+  parts.forEach(([label, value], i) => {
+    if (i) meta.append(" · ");
+    meta.append(label + (value ? ": " : ""));
+    if (value) {
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      meta.append(strong);
+    }
+  });
+  meta.hidden = parts.length === 0;
 
   const fsBtn = document.getElementById("mc-fullscreen");
   if (!frame.requestFullscreen) { fsBtn.hidden = true; return; }
