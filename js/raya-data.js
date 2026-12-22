@@ -124,18 +124,6 @@ const RAYA_PHOTOS = [
     "src": "assets/raya/2023-09-19-P1020700.jpg"
   },
   {
-    "id": "2333d228-78e3-4a20-b2c3-102dadd9e4ec",
-    "date": "2023-12-03",
-    "caption": "Ab durch den Schnee",
-    "src": "assets/raya/2023-12-03-P1030857.jpg"
-  },
-  {
-    "id": "65712ba0-124c-49b1-b34f-8171190ae8d6",
-    "date": "2023-12-03",
-    "caption": "Schnee auf der Nase",
-    "src": "assets/raya/2023-12-03-P1030889.jpg"
-  },
-  {
     "id": "eebfb1d9-7b8a-4999-ba17-8964b60dba56",
     "date": "2023-12-03",
     "caption": "Tiefschnee",
@@ -256,40 +244,16 @@ const RAYA_PHOTOS = [
     "src": "assets/raya/2023-03-14-P1010642.jpg"
   },
   {
-    "id": "8239f183-46b9-4996-aae9-1e89cbf5037d",
-    "date": "2023-03-14",
-    "caption": "Schwere Lider",
-    "src": "assets/raya/2023-03-14-P1010650.jpg"
-  },
-  {
-    "id": "46defa6b-cd25-46b5-95cd-4542e992d064",
-    "date": "2023-03-15",
-    "caption": "Seitenblick",
-    "src": "assets/raya/2023-03-15-P1010684.jpg"
-  },
-  {
     "id": "48402518-dad5-44f6-9c66-2f8a13e5875f",
     "date": "2023-03-15",
     "caption": "Abendspaziergang",
     "src": "assets/raya/2023-03-15-P1010713.jpg"
   },
   {
-    "id": "cd621fb9-d363-4a6e-9de5-41a91c7b3ec8",
-    "date": "2023-03-15",
-    "caption": "Stadtlichter",
-    "src": "assets/raya/2023-03-15-P1010740.jpg"
-  },
-  {
     "id": "d6da38cc-c9c7-4a91-8f69-ee27a353faa7",
     "date": "2023-03-15",
     "caption": "Kinn abgelegt",
     "src": "assets/raya/2023-03-15-P1010770.jpg"
-  },
-  {
-    "id": "d71588d9-e10f-4204-803b-aff009929ceb",
-    "date": "2023-03-16",
-    "caption": "Eingerollt",
-    "src": "assets/raya/2023-03-16-P1010784.jpg"
   },
   {
     "id": "80322bd2-55e6-4843-81ff-2c159dc46a2f",
@@ -310,34 +274,16 @@ const RAYA_PHOTOS = [
     "src": "assets/raya/2023-03-17-P1010865.jpg"
   },
   {
-    "id": "bd116896-bd26-4082-b874-ac64bacf1365",
-    "date": "2023-03-18",
-    "caption": "Fischauge im Wohnzimmer",
-    "src": "assets/raya/2023-03-18-P1020007.jpg"
-  },
-  {
     "id": "c427e290-9688-419b-aee5-2fee84997e95",
     "date": "2023-03-22",
     "caption": "Pause auf der Wiese",
     "src": "assets/raya/2023-03-22-P1020055.jpg"
   },
   {
-    "id": "b3365ee5-bc81-4599-8508-897848336299",
-    "date": "2023-03-22",
-    "caption": "Vor den Baumriesen",
-    "src": "assets/raya/2023-03-22-P1020063.jpg"
-  },
-  {
     "id": "5d0472e4-9c38-4891-a367-a1bc12f19e99",
     "date": "2023-03-22",
     "caption": "Auf dem Baumstamm",
     "src": "assets/raya/2023-03-22-P1020074.jpg"
-  },
-  {
-    "id": "70793064-1758-4497-b0dd-a2e0fced7b5b",
-    "date": "2023-04-22",
-    "caption": "Augen zu und grinsen",
-    "src": "assets/raya/2023-04-22-P1020220.jpg"
   },
   {
     "id": "494d5b56-423e-4252-81c2-e2eaa055325d",
@@ -496,12 +442,6 @@ const RAYA_PHOTOS = [
     "src": "assets/raya/2023-09-08-P1020688.jpg"
   },
   {
-    "id": "89542767-4c06-49fd-b107-89d5ca6f65a7",
-    "date": "2023-09-08",
-    "caption": "Im Nebel",
-    "src": "assets/raya/2023-09-08-P1020697.jpg"
-  },
-  {
     "id": "7bf7ff34-04f2-4fa3-b748-7f1f0214c818",
     "date": "2023-10-18",
     "caption": "Herbstlaub",
@@ -616,12 +556,6 @@ const RAYA_PHOTOS = [
     "src": "assets/raya/2023-11-17-P1020800.jpg"
   },
   {
-    "id": "3b0d6653-a257-4df1-8d62-46467dd5feff",
-    "date": "2023-11-18",
-    "caption": "Zwischen den Tannen",
-    "src": "assets/raya/2023-11-18-P1030260.jpg"
-  },
-  {
     "id": "69549eb2-c69e-4e11-9f7d-3c95561fe62d",
     "date": "2023-11-18",
     "caption": "Waldwächterin",
@@ -722,12 +656,6 @@ const RAYA_PHOTOS = [
     "date": "2025-06-21",
     "caption": "Wälzen",
     "src": "assets/raya/2025-06-21-P1040205.jpg"
-  },
-  {
-    "id": "d90412e1-da3e-4ba2-ba1a-e9d0baa86235",
-    "date": "2025-06-21",
-    "caption": "Beine in die Luft",
-    "src": "assets/raya/2025-06-21-P1040207.jpg"
   },
   {
     "id": "374ef044-7205-442a-a61f-263bdd416cc3",
