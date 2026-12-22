@@ -115,7 +115,7 @@ const RAYA_PHOTOS = [
     "id": "31b3f19d-98a2-4c42-b122-ff7290d7b8bf",
     "date": "2023-07-26",
     "caption": "Von oben betrachtet",
-    "src": "assets/raya/2023-07-26-P1020616.jpg"
+    "src": "assets/raya/2023-07-26-P1020616-hoch.jpg"
   },
   {
     "id": "cc985ec5-e4ff-4081-ba59-013007d93177",
