@@ -425,11 +425,9 @@ function onChapterChange(theme) {
   document.body.dataset.theme = theme;
   const traveler = document.getElementById("thread-traveler");
   const icon = THREAD_ICONS[theme];
-  if (traveler && icon && traveler.textContent !== icon) {
-    traveler.textContent = icon;
-    traveler.classList.remove("is-swapping");
-    void traveler.offsetWidth; // Animation neu starten
-    traveler.classList.add("is-swapping");
+  if (traveler && icon && traveler.dataset.icon !== icon) {
+    traveler.dataset.icon = icon;
+    swapTravelerIcon(traveler);
   }
 }
 
@@ -450,6 +448,21 @@ function setupSmoothScroll() {
     e.preventDefault();
     lenis.scrollTo(target, { duration: 1.5 });
   });
+}
+
+// Altes Symbol schrumpft an Ort und Stelle, das neue wächst dort heraus. Beim schnellen
+// Durchscrollen läuft nur ein Wechsel, er übernimmt am Umschaltpunkt das neueste Symbol.
+function swapTravelerIcon(el) {
+  if (prefersReducedMotion || !el.animate) { el.textContent = el.dataset.icon; return; }
+  if (el.dataset.swapping) return;
+  el.dataset.swapping = "1";
+  const out = el.animate([{ scale: 1 }, { scale: 0 }], { duration: 130, easing: "ease-in", fill: "forwards" });
+  out.onfinish = () => {
+    el.textContent = el.dataset.icon;
+    delete el.dataset.swapping;
+    el.animate([{ scale: 0 }, { scale: 1 }], { duration: 320, easing: "cubic-bezier(.34,1.56,.64,1)" });
+    out.cancel();
+  };
 }
 
 function setupFlow() {
@@ -559,7 +572,10 @@ function setupFlow() {
       const ty = clamp(yDoc, yStart, yEnd);
       const x = xAt(ty);
       const tilt = clamp((xAt(ty + 6) - xAt(ty - 6)) * 0.35, -18, 18);
-      traveler.style.transform = `translate(${x.toFixed(1)}px, ${ty.toFixed(1)}px) translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg)`;
+      // Als translate/rotate statt transform: sonst skaliert der Symbolwechsel (scale)
+      // die Position mit und das Symbol fliegt vom Bildschirmrand herein.
+      traveler.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${ty.toFixed(1)}px - 50%)`;
+      traveler.style.rotate = `${tilt.toFixed(1)}deg`;
       traveler.style.opacity = yDoc < yStart - 120 || yDoc >= yEnd ? "0" : "1";
       fillSvg.style.clipPath = `inset(0 0 ${Math.max(0, H - ty).toFixed(0)}px 0)`;
     }

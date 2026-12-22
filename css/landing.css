@@ -1149,13 +1149,8 @@ main { position: relative; }
   position: absolute; left: 0; top: 0;
   font-size: 1.5rem; line-height: 1;
   filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
-  will-change: transform;
+  will-change: translate, scale;
   transition: opacity .35s ease;
-}
-.thread-traveler.is-swapping { animation: traveler-pop .5s cubic-bezier(.34,1.56,.64,1); }
-@keyframes traveler-pop {
-  0%   { scale: .2; opacity: 0; }
-  100% { scale: 1; opacity: 1; }
 }
 body[data-theme="hero"]        { --thread-c: #ECEAE3; }
 body[data-theme="gaming"]      { --thread-c: var(--gaming-cyan); }
