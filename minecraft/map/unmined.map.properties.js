@@ -8,7 +8,7 @@ var UnminedMapProperties = {
     minRegionZ: -6,
     maxRegionX: 5,
     maxRegionZ: 3,
-    worldName: "world",
+    worldName: "Der Spalt",
     background: "#0D1220",
     markers: new Array(),
     enableGrid: true,

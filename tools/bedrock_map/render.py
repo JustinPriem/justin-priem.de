@@ -13,6 +13,7 @@ Nur Python 3 + numpy + Pillow, keine externen Programme.
 """
 import argparse
 import datetime
+import json
 import os
 import re
 import shutil
@@ -141,6 +142,11 @@ def main():
     t0 = time.time()
 
     world, tmp = load_world(args.world)
+    world_name = "world"
+    name_file = os.path.join(world, "levelname.txt")
+    if os.path.isfile(name_file):
+        with open(name_file, encoding="utf-8", errors="replace") as fh:
+            world_name = re.sub(r"\s*[-–]\s*Kopie$", "", fh.read().strip()) or world_name
     try:
         print("» Lese Weltdatenbank …")
         db = leveldb.read_db(os.path.join(world, "db"),
@@ -332,7 +338,7 @@ var UnminedMapProperties = {{
     minRegionZ: {min(rzs)},
     maxRegionX: {max(rxs)},
     maxRegionZ: {max(rzs)},
-    worldName: "world",
+    worldName: {json.dumps(world_name)},
     background: "#0D1220",
     markers: new Array(),
     enableGrid: true,

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minecraft Realm-Karte — Justin Priem</title>
-<meta name="description" content="Interaktive Karte unserer Minecraft-Realm-Welt: reinzoomen, verschieben, Basen entdecken.">
+<meta name="description" content="Interaktive Karte unserer Minecraft-Realm-Welt „Der Spalt“: reinzoomen, verschieben, Basen entdecken.">
 <link rel="canonical" href="https://justin-priem.de/minecraft.html">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -13,40 +13,49 @@
 <link rel="shortcut icon" href="assets/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/gaming.css">
-<link rel="stylesheet" href="css/minecraft.css">
+<link rel="stylesheet" href="css/minecraft.css?v=20261222b">
 </head>
 <body>
 
-<div class="scanlines" aria-hidden="true"></div>
+<header class="mc-sky">
+  <div class="mc-moon" aria-hidden="true"></div>
+  <div class="mc-wrap">
+    <a class="mc-btn mc-back" href="gaming.html">Zurück zur Gaming History</a>
+    <h1 class="mc-title">Der Spalt</h1>
+    <div class="mc-intro">
+    <p class="mc-lede">Unsere Minecraft-Welt aus dem Realm, von oben gesehen. Mit Mausrad oder zwei Fingern zoomen, mit Ziehen verschieben.</p>
 
-<a class="back-link" href="gaming.html">← Gaming History</a>
-
-<header class="gm-hero">
-  <p class="gm-eyebrow">// SEKTOR_01 · REALM_MAP</p>
-  <h1>Unsere Minecraft-Welt</h1>
-  <p class="gm-lede">Die Welt aus unserem Realm von oben. Mit Mausrad oder zwei Fingern zoomen, mit Ziehen verschieben.</p>
-  <p class="mc-meta" id="mc-meta" hidden></p>
-  <p class="mc-note" id="mc-note" hidden>Die Karte ist aus dem Seed unserer Welt erzeugt. Sie zeigt die natürliche Landschaft mit Bergen, Flüssen und Biomen, aber nichts von dem, was wir gebaut haben. Dörfer und andere Strukturen liegen in unserer Bedrock-Welt an anderen Stellen.</p>
-  <p class="mc-note" id="mc-note-world" hidden>Die Karte zeigt nur, was wir schon erkundet haben. Alles Dunkle ist noch unbekanntes Land.</p>
+    <div class="mc-tooltip" id="mc-info" hidden>
+      <p class="mc-tt-title" id="mc-info-title"></p>
+      <ul class="mc-tt-lines" id="mc-info-lines"></ul>
+      <p class="mc-tt-lore" id="mc-note" hidden>Aus dem Seed erzeugt: Berge, Flüsse und Biome stimmen, unsere Bauten fehlen. Dörfer und andere Strukturen liegen in der Bedrock-Welt an anderen Stellen.</p>
+      <p class="mc-tt-lore" id="mc-note-world" hidden>Dunkle Flächen haben wir noch nicht erkundet.</p>
+    </div>
+    </div>
+  </div>
 </header>
 
-<main class="gm-main">
-  <div class="mc-frame" id="mc-frame">
-    <div class="mc-toolbar">
-      <span class="mc-label">overworld.map</span>
-      <span class="mc-actions">
-        <button type="button" class="mc-btn" id="mc-fullscreen">Vollbild</button>
-        <a class="mc-btn" href="minecraft/map/index.html" target="_blank" rel="noopener">In neuem Tab ↗</a>
-      </span>
-    </div>
-    <iframe id="mc-map" title="Interaktive Karte unserer Minecraft-Realm-Welt" loading="lazy"></iframe>
-    <div class="mc-empty" id="mc-empty" hidden>
-      <p class="mc-empty-title">Noch keine Karte gerendert</p>
-      <p>Welt aus dem Realm herunterladen und <code>tools/render-minecraft-map.sh</code> ausführen (siehe README).</p>
-    </div>
+<main class="mc-ground">
+  <div class="mc-grass" aria-hidden="true"></div>
+  <div class="mc-wrap">
+    <section class="mc-window" id="mc-frame" aria-label="Weltkarte">
+      <div class="mc-window-bar">
+        <h2 class="mc-window-title">Karte</h2>
+        <div class="mc-actions">
+          <button type="button" class="mc-btn" id="mc-fullscreen">Vollbild</button>
+          <a class="mc-btn" href="minecraft/map/index.html" target="_blank" rel="noopener">In neuem Tab öffnen</a>
+        </div>
+      </div>
+      <div class="mc-slot">
+        <iframe id="mc-map" title="Interaktive Karte unserer Minecraft-Realm-Welt" loading="lazy"></iframe>
+        <div class="mc-empty" id="mc-empty" hidden>
+          <p class="mc-empty-title">Noch keine Karte gerendert</p>
+          <p>Welt aus dem Realm exportieren und <code>python tools/bedrock_map/render.py</code> ausführen (siehe README).</p>
+        </div>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -54,7 +63,7 @@
 
 <script src="js/socials.js"></script>
 <!-- Wird vom Render-Skript geschrieben; fehlt, solange es noch keine Karte gibt. -->
-<script src="minecraft/map-info.js?v=202612221114"></script>
-<script src="js/minecraft.js?v=202612221114"></script>
+<script src="minecraft/map-info.js?v=202612221125"></script>
+<script src="js/minecraft.js?v=20261222c"></script>
 </body>
 </html>

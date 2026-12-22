@@ -1,89 +1,254 @@
-/* Realm-Karte: nutzt das Gaming-Theme (gaming.css) und ergänzt nur den Kartenrahmen. */
-.mc-meta {
-  font-family: "JetBrains Mono", monospace;
-  font-size: .78rem;
-  color: var(--text-dim);
-  margin: 0;
-}
-.mc-meta strong { color: var(--cyan); font-weight: 500; }
-.mc-note {
-  color: var(--text-dim);
-  max-width: 560px;
-  font-size: .85rem;
-  line-height: 1.55;
-  margin: .9rem 0 0;
-  padding-left: .8rem;
-  border-left: 2px solid var(--amber);
+/* Minecraft-Karte: eigenes Theme. Nachthimmel oben, darunter ein Querschnitt
+   durch den Boden, in dem die Karte wie ein Spielmenü-Fenster liegt.
+   Texturen in assets/minecraft/ sind selbst gezeichnet (tools/make-minecraft-textures.py). */
+
+:root {
+  --night: #0D1220;
+  --night-high: #1A2442;
+  --gui: #C6C6C6;
+  --gui-light: #FFFFFF;
+  --gui-dark: #555555;
+  --gui-text: #404040;
+  --slot-dark: #373737;
+  --outline: #000000;
+  --text: #FFFFFF;
+  --text-shadow: #3F3F3F;
+  --lore: #AAAAAA;
+  --gold: #FFFF55;
+  --tooltip: #100010;
+  --tooltip-edge-top: #5000FF;
+  --tooltip-edge-bottom: #28007F;
+  --px: 3px; /* Größe eines Textur-Pixels */
+  --footer-line: rgba(0, 0, 0, .5);
 }
 
-.mc-frame {
+body {
+  background: var(--night);
+  color: var(--text);
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.mc-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
   position: relative;
+}
+
+/* Text wie im Spiel: harter Schatten um einen Pixel versetzt */
+.mc-title, .mc-lede, .mc-btn, .mc-tooltip, .mc-empty-title {
+  text-shadow: .12em .12em 0 var(--text-shadow);
+}
+
+/* --- Himmel ------------------------------------------------------------- */
+.mc-sky {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 0 3.5rem;
+  background: linear-gradient(180deg, #070A14 0%, var(--night) 55%, var(--night-high) 100%);
+}
+
+/* Eckiger Mond mit Kratern aus Pixeln */
+.mc-moon {
+  position: absolute;
+  top: 3.2rem;
+  right: max(1.5rem, calc(50% - 560px));
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 16);
+  background: #E8E4C9;
+  box-shadow:
+    0 0 0 calc(var(--px) * 2) rgba(232, 228, 201, .12),
+    0 0 60px 10px rgba(232, 228, 201, .12);
+}
+.mc-moon::before, .mc-moon::after {
+  content: "";
+  position: absolute;
+  background: #C9C4A3;
+}
+.mc-moon::before {
+  width: calc(var(--px) * 4); height: calc(var(--px) * 3);
+  left: calc(var(--px) * 3); top: calc(var(--px) * 4);
+  box-shadow:
+    calc(var(--px) * 6) calc(var(--px) * 5) 0 0 #C9C4A3,
+    calc(var(--px) * 2) calc(var(--px) * 7) 0 calc(var(--px) * -1) #D6D1B2;
+}
+.mc-moon::after {
+  width: calc(var(--px) * 2); height: calc(var(--px) * 2);
+  right: calc(var(--px) * 3); top: calc(var(--px) * 2);
+}
+
+.mc-back { margin-bottom: 2rem; }
+
+.mc-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(3.2rem, 10vw, 6.5rem);
+  line-height: .95;
+  letter-spacing: .02em;
+  max-width: 12ch;
+  text-shadow: .07em .07em 0 var(--text-shadow);
+}
+.mc-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.2rem 3rem;
+  margin-top: 1.4rem;
+}
+.mc-lede {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.25rem;
+  color: #E0E0E0;
+}
+
+/* --- Tooltip (wie beim Überfahren eines Gegenstands) --------------------- */
+.mc-tooltip {
+  display: inline-block;
+  max-width: 30rem;
+  padding: .55rem .8rem .65rem;
+  background: var(--tooltip);
+  border: 2px solid;
+  border-image: linear-gradient(180deg, var(--tooltip-edge-top), var(--tooltip-edge-bottom)) 1;
+  outline: 2px solid var(--tooltip);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.mc-tooltip[hidden] { display: none; }
+.mc-tt-title { margin: 0 0 .15rem; color: var(--text); }
+.mc-tt-lines { color: var(--lore); }
+.mc-tt-lines strong { color: var(--gold); font-weight: 500; }
+.mc-tt-lore { margin: .35rem 0 0; color: #7A7A9A; font-style: italic; }
+.mc-tt-lore[hidden] { display: none; }
+
+/* --- Boden ----------------------------------------------------------------- */
+.mc-ground {
+  position: relative;
+  padding: 0 0 5rem;
+  background:
+    linear-gradient(180deg, rgba(10, 6, 2, .35), rgba(10, 6, 2, .72) 60%, rgba(10, 6, 2, .85)),
+    url("../assets/minecraft/dirt.png") 0 0 / calc(var(--px) * 16) repeat;
+  image-rendering: pixelated;
+}
+.mc-grass {
+  height: calc(var(--px) * 16);
+  background: url("../assets/minecraft/grass.png") 0 0 / calc(var(--px) * 16) repeat-x;
+  image-rendering: pixelated;
+}
+
+/* --- Fenster im Stil der Spielmenüs ---------------------------------------- */
+.mc-window {
+  margin-top: calc(var(--px) * -8);
   display: flex;
   flex-direction: column;
   height: min(78vh, 820px);
-  min-height: 420px;
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 20px 50px -30px rgba(51,231,255,.45);
+  min-height: 440px;
+  padding: .5rem .9rem .9rem;
+  background: var(--gui);
+  border: 3px solid var(--outline);
+  box-shadow:
+    inset 3px 3px 0 var(--gui-light),
+    inset -3px -3px 0 var(--gui-dark),
+    0 18px 0 -6px rgba(0, 0, 0, .35);
+  image-rendering: auto;
 }
-.mc-frame:fullscreen { height: 100vh; border-radius: 0; }
+.mc-window:fullscreen { height: 100vh; border: 0; }
 
-.mc-toolbar {
+.mc-window-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: .6rem .9rem;
-  border-bottom: 1px solid var(--panel-line);
-  font-family: "JetBrains Mono", monospace;
-  font-size: .75rem;
+  flex-wrap: wrap;
+  padding: .2rem 0 .6rem;
 }
-.mc-label { color: var(--cyan); letter-spacing: .05em; }
-.mc-actions { display: flex; gap: .5rem; }
-.mc-btn {
-  background: transparent;
-  border: 1px solid var(--panel-line);
-  color: var(--text-dim);
-  border-radius: 999px;
-  padding: .3rem .8rem;
-  font-family: inherit;
-  font-size: .72rem;
-  transition: color .2s ease, border-color .2s ease;
+.mc-window-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--gui-text);
 }
-.mc-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+.mc-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 
-#mc-map { flex: 1; width: 100%; border: 0; background: #000; }
-
+/* Vertiefter Slot um die Karte */
+.mc-slot {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  border: 3px solid;
+  border-color: var(--slot-dark) var(--gui-light) var(--gui-light) var(--slot-dark);
+  background: var(--night);
+}
+#mc-map { flex: 1; width: 100%; border: 0; background: var(--night); }
 #mc-map[hidden] { display: none; }
 
+/* --- Knöpfe ---------------------------------------------------------------- */
+.mc-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: .35rem 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .08)),
+    url("../assets/minecraft/stone.png") 0 0 / calc(var(--px) * 16) repeat;
+  image-rendering: pixelated;
+  border: 2px solid var(--outline);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .35), inset -2px -3px 0 rgba(0, 0, 0, .4);
+  cursor: pointer;
+}
+.mc-btn:hover {
+  color: var(--gold);
+  border-color: var(--gui-light);
+}
+.mc-btn:active { box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .4); }
+.mc-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* --- Platzhalter ohne Karte ------------------------------------------------ */
 .mc-empty {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: .4rem;
+  gap: .5rem;
   padding: 2rem;
   text-align: center;
-  color: var(--text-dim);
-  font-size: .9rem;
-  background:
-    repeating-linear-gradient(135deg, rgba(51,231,255,.04) 0 2px, transparent 2px 12px),
-    var(--panel);
+  color: var(--lore);
 }
 .mc-empty[hidden] { display: none; }
-.mc-empty-title {
-  margin: 0;
-  font-family: "JetBrains Mono", monospace;
-  color: var(--amber);
-  font-size: .95rem;
-}
-.mc-empty p { margin: 0; max-width: 420px; line-height: 1.5; }
-.mc-empty code { color: var(--text); }
+.mc-empty-title { margin: 0; color: var(--text); font-size: 1.3rem; }
+.mc-empty p { margin: 0; max-width: 28rem; }
+.mc-empty code { color: var(--gold); font-family: inherit; }
 
-@media (max-width: 560px) {
-  .mc-label { display: none; }
-  .mc-toolbar { justify-content: flex-end; }
+/* --- Footer: Stein ----------------------------------------------------------- */
+#site-footer {
+  background:
+    linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, .62)),
+    url("../assets/minecraft/stone.png") 0 0 / calc(var(--px) * 16) repeat;
+  image-rendering: pixelated;
+  border-top: 3px solid var(--outline);
+}
+.footer-name { color: var(--text); text-shadow: .12em .12em 0 var(--text-shadow); }
+.footer-tag { color: var(--lore); }
+.social-link {
+  color: var(--text);
+  border-radius: 0;
+  border: 2px solid var(--outline);
+  background: rgba(0, 0, 0, .35);
+}
+.social-link:hover { color: var(--gold); border-color: var(--gui-light); }
+
+@media (max-width: 600px) {
+  :root { --px: 2px; }
+  .mc-sky { padding-bottom: 3.5rem; }
+  .mc-back { margin-bottom: 2rem; }
+  .mc-lede { font-size: 1.1rem; }
+  .mc-moon { top: 1.2rem; }
+  .mc-window { height: 70vh; min-height: 380px; padding: .4rem .5rem .5rem; }
+  .mc-btn { font-size: .95rem; padding: .3rem .7rem; }
 }

@@ -78,3 +78,41 @@ div.ol-mouse-position {
     display: inline-block;
     margin-left: -20px;
 }
+/* --- Angepasst an minecraft.html (Pixel-Stil) --- */
+html, body { background: #0D1220; font-family: "Pixelify Sans", system-ui, sans-serif; }
+
+.ol-control { background: transparent; padding: 0; border-radius: 0; }
+.ol-control button {
+    width: 2rem;
+    height: 2rem;
+    margin: 0 0 4px;
+    font-family: inherit;
+    font-size: 1.25rem;
+    color: #fff;
+    text-shadow: 2px 2px 0 #3F3F3F;
+    background: #7c7c7c;
+    border: 2px solid #000;
+    border-radius: 0;
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,.35), inset -2px -3px 0 rgba(0,0,0,.4);
+}
+.ol-control button:hover, .ol-control button:focus {
+    color: #FFFF55;
+    background: #7c7c7c;
+    outline: none;
+    border-color: #fff;
+}
+
+div.ol-mouse-position {
+    color: #fff;
+    background: #100010;
+    border: 2px solid #5000FF;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: 2px 2px 0 #3F3F3F;
+}
+
+.ol-scale-step-text { font-family: inherit; font-weight: 500; }
+
+/* Koordinaten folgen der Maus; auf Touch-Geräten bliebe nur ein leeres Kästchen */
+@media (hover: none) { div.ol-mouse-position { display: none; } }
+#map:not(:hover) div.ol-mouse-position { visibility: hidden; }

@@ -13,35 +13,39 @@
     return;
   }
 
-  map.src = "minecraft/map/index.html";
+  // Versionsparameter, damit nach neuem Rendern nicht der alte Viewer aus dem Cache kommt
+  map.src = "minecraft/map/index.html?v=" + encodeURIComponent(info.updated || "");
 
-  const meta = document.getElementById("mc-meta");
-  const parts = [];
+  // Infos als Tooltip: Titelzeile weiß, Zeilen grau, Zahlen gelb
+  const box = document.getElementById("mc-info");
+  const lines = document.getElementById("mc-info-lines");
+  const line = (value, label) => {
+    const li = document.createElement("li");
+    const strong = document.createElement("strong");
+    strong.textContent = value;
+    li.append(strong, " " + label);
+    lines.append(li);
+  };
+  const de = n => n.toLocaleString("de-DE");
+
   if (info.source === "seed") {
-    parts.push(["Gelände aus dem Seed", null]);
-    if (info.version) parts.push(["Minecraft", info.version]);
-    if (info.size) parts.push(["Ausschnitt", `${info.size.toLocaleString("de-DE")} × ${info.size.toLocaleString("de-DE")} Blöcke`]);
+    document.getElementById("mc-info-title").textContent = "Gelände aus dem Seed";
+    if (info.size) line(`${de(info.size)} × ${de(info.size)}`, "Blöcke Ausschnitt");
+    if (info.version) line(info.version, "Minecraft-Version");
     document.getElementById("mc-note").hidden = false;
-  } else if (info.source === "world") {
-    parts.push(["Unsere echte Welt", null]);
-    if (info.chunks) parts.push(["Erkundet", `${info.chunks.toLocaleString("de-DE")} Chunks`]);
+  } else {
+    document.getElementById("mc-info-title").textContent = "Erkundete Welt";
+    if (info.chunks) line(de(info.chunks), "Chunks gespeichert");
     document.getElementById("mc-note-world").hidden = false;
   }
   if (info.updated) {
     const date = new Date(info.updated + "T00:00:00");
-    parts.push(["Stand", isNaN(date) ? info.updated
-      : date.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })]);
+    const li = document.createElement("li");
+    li.textContent = "Stand: " + (isNaN(date) ? info.updated
+      : date.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }));
+    lines.append(li);
   }
-  parts.forEach(([label, value], i) => {
-    if (i) meta.append(" · ");
-    meta.append(label + (value ? ": " : ""));
-    if (value) {
-      const strong = document.createElement("strong");
-      strong.textContent = value;
-      meta.append(strong);
-    }
-  });
-  meta.hidden = parts.length === 0;
+  box.hidden = false;
 
   const fsBtn = document.getElementById("mc-fullscreen");
   if (!frame.requestFullscreen) { fsBtn.hidden = true; return; }
