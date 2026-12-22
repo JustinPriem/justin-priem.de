@@ -111,5 +111,29 @@ async function ghUploadImage(file, folder) {
   const buffer = await file.arrayBuffer();
   const base64 = arrayBufferToBase64(buffer);
   await ghPutFile(path, base64, null, `Bild hochgeladen: ${path}`);
+  if (folder === "raya") await ghUploadRayaThumb(file, path);
   return path;
+}
+
+// Kleines Vorschaubild für die Raya-Galerie (Pfad: siehe js/raya-thumbs.js). Klappt es
+// nicht, ist das kein Fehler: die Galerie zeigt dann einfach das große Foto.
+async function ghUploadRayaThumb(file, photoPath) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, Math.max(600 / bitmap.width, 750 / bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const toBlob = (type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.76));
+    let blob = await toBlob("image/webp");
+    // Safari kann kein WebP schreiben und liefert PNG: dann lieber JPEG (Browser erkennen den Inhalt)
+    if (!blob || blob.type !== "image/webp") blob = await toBlob("image/jpeg");
+    const thumbPath = rayaThumbPath(photoPath);
+    await ghPutFile(thumbPath, arrayBufferToBase64(await blob.arrayBuffer()), null, `Vorschaubild: ${thumbPath}`);
+  } catch (err) {
+    console.warn("Vorschaubild konnte nicht angelegt werden:", err);
+  }
 }

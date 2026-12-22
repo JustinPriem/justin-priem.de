@@ -119,6 +119,11 @@ Ein Eintrag pro Foto mit Datum (`YYYY-MM-DD`, wichtig für die Sortierung)
 und optionaler Bildunterschrift. Fotos unter `assets/raya/` ablegen und im
 Feld `src` verlinken.
 
+Die Galerie zeigt kleine Vorschaubilder aus `assets/raya/thumbs/`. Der
+Admin-Bereich legt sie beim Hochladen selbst an. Nur für von Hand abgelegte
+Fotos einmal `python tools/make-raya-thumbs.py` ausführen (fehlt ein
+Vorschaubild, lädt die Seite das große Foto).
+
 ### Minecraft Realm-Karte
 → `minecraft.html` (verlinkt von `gaming.html`), Karte unter `minecraft/map/`
 
@@ -213,6 +218,7 @@ tour.html            Tour-Detailseite (?id=…, verlinkt von jeder Karte)
 raya.html            Raya-Sektion
 minecraft.html       Minecraft Realm-Karte (bindet minecraft/map/ ein)
 unbesiegbar.html     Mini-Spiel, komplett eigenständig (eigenes CSS/JS im File)
+404.html             Fehlerseite für falsche Adressen (GitHub Pages zeigt sie automatisch)
 css/
   base.css            gemeinsamer Reset + Footer-Grundgerüst
   landing.css          Theme für index.html
@@ -227,6 +233,7 @@ js/
   route-spark.js       geteiltes Höhenprofil-Icon (cycling.js + tour.js)
   tour.js              Render-Logik der Tour-Detailseite
   raya-data.js / raya.js         (RAYA_PHOTOS + Render-Logik)
+  raya-thumbs.js       Pfade der Raya-Vorschaubilder (Galerie, Startseite, Admin)
   minecraft.js         bindet die gerenderte Karte ein (oder zeigt Platzhalter)
 minecraft/
   map/                 von uNmINeD erzeugte Webkarte (Viewer + Kacheln)
@@ -234,6 +241,8 @@ minecraft/
 tools/
   render-minecraft-map.sh   rendert eine .mcworld nach minecraft/map/
   generate-seed-map.py      erzeugt die Welt aus dem Seed und rendert sie
+  make-raya-thumbs.py       legt fehlende Raya-Vorschaubilder an
+  make-og-images.py         erzeugt die Link-Vorschaubilder (Vorlage: og-bild.html)
 admin/
   index.html           Login (Passwort + GitHub-Token)
   dashboard.html        Admin-Oberfläche (Games/Touren/Raya verwalten)
@@ -243,5 +252,6 @@ admin/
   js/admin-login.js / admin-dashboard.js
 assets/
   games/ cycling/ raya/    Bilder (manuell oder über den Admin-Bereich hochgeladen)
+  og/                      Vorschaubilder beim Teilen von Links
 ADMIN-SETUP.md        Schritt-für-Schritt-Anleitung für den Admin-Bereich
 ```

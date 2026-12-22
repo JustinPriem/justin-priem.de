@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Vorlage für die Link-Vorschaubilder in assets/og/ (WhatsApp, Discord …).
+     Neu erzeugen: python tools/make-og-images.py -->
+<html lang="de"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Link-Vorschaubild</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@500;600&family=Pixelify+Sans:wght@600&family=Space+Grotesk:wght@700&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: var(--bg); color: var(--fg); }
+  svg { position: absolute; inset: 0; }
+  .line { fill: none; stroke: var(--ac); stroke-width: 6; stroke-linecap: round; }
+  .rest { fill: none; stroke: var(--fg); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 18; opacity: .4; }
+  .icon { position: absolute; left: 905px; top: 262px; transform: translate(-50%, -50%); font-size: 150px; line-height: 1; }
+  .site { position: absolute; left: 84px; top: 70px; font: 600 30px "Inter", sans-serif; color: var(--ac); }
+  h1 { position: absolute; left: 80px; bottom: 130px; margin: 0; max-width: 1000px; font-family: var(--font); font-style: var(--style, normal); font-weight: var(--w, 700); font-size: var(--size, 128px); line-height: 1; letter-spacing: -.01em; }
+  p { position: absolute; left: 84px; bottom: 66px; margin: 0; font: 500 32px "Inter", sans-serif; opacity: .78; }
+</style></head><body>
+<svg viewBox="0 0 1200 630"><path class="line" d="M620 -10 C620 80 760 50 840 100 S905 160 905 186"/><path class="rest" d="M905 362 C905 460 1130 400 1130 640"/></svg>
+<div class="icon"></div><div class="site">justin-priem.de</div><h1></h1><p></p>
+<script>
+const P = {
+  start:       ["✨", "Justin Priem", "Gaming, Projekte, Radfahren und Raya", "#12121A", "#ECEAE3", "#ffc94a", "Fraunces", { w: 600 }],
+  gaming:      ["🎮", "Gaming", "Spielzeit, Ränge, Highlights", "#070A12", "#E6F1FF", "#33E1FF", "Chakra Petch"],
+  minecraft:   ["🗺️", "Minecraft", "Interaktive Karte der Realm-Welt „Der Spalt“", "#0E1428", "#FFFFFF", "#FFE94A", "Pixelify Sans", { w: 600 }],
+  bauwerke:    ["⛏️", "Bauwerk Ideen", "Minecraft-Bauanleitungen, Ebene für Ebene", "#1d150e", "#FFFFFF", "#7CC44E", "Pixelify Sans", { w: 600, size: "118px" }],
+  cycling:     ["🚲", "Radfahren", "Touren mit Strecke, Kilometern und Fotos", "#F5F2EA", "#22301F", "#D4571E", "Space Grotesk"],
+  raya:        ["🐾", "Raya", "Ein Fotobuch, sortierbar nach Datum", "#FBF6F1", "#2B2A28", "#CF8571", "Fraunces", { w: 600, style: "italic", size: "160px" }],
+  unbesiegbar: ["👑", "Unbesiegbar", "Kleine Spiele direkt im Browser", "#1f0c38", "#FFFFFF", "#ffc94a", "Fraunces", { w: 600 }],
+  visuals:     ["🎬", "Visuals", "Ein filmischer Sinkflug durch meine Gaming-Welten", "#050608", "#FFFFFF", "#33E7C8", "Chakra Petch"],
+};
+const [icon, title, sub, bg, fg, ac, font, o = {}] = P[location.hash.slice(1)] || P.start;
+const s = document.body.style;
+Object.entries({ bg, fg, ac, font: `"${font}"`, ...o }).forEach(([k, v]) => s.setProperty("--" + k, v));
+document.querySelector(".icon").textContent = icon;
+document.querySelector("h1").textContent = title;
+document.querySelector("p").textContent = sub;
+</script></body></html>

@@ -90,7 +90,7 @@ function fillRayaTeaser(RAYA_PHOTOS) {
       photo.src
         ? `
       <div class="preview-tile" aria-hidden="true">
-        <img src="${photo.src}" alt="" loading="lazy">
+        ${rayaThumbImg(photo.src, "")}
       </div>`
         : `
       <div class="preview-tile" aria-hidden="true">
@@ -236,6 +236,41 @@ function setupScrollStory() {
     { threshold: 0, rootMargin: "0px 0px -15% 0px" }
   );
   document.querySelectorAll(".story-inner").forEach((inner) => revealObserver.observe(inner));
+}
+
+// ---------- Handy-Menü ----------
+
+function setupMobileMenu() {
+  const nav = document.getElementById("quicknav");
+  const toggle = document.getElementById("qn-toggle");
+  const panel = document.getElementById("qn-links");
+  if (!nav || !toggle || !panel) return;
+  const label = toggle.querySelector(".qn-toggle-label");
+
+  function setOpen(open) {
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    label.textContent = open ? "Schließen" : "Menü";
+    document.documentElement.classList.toggle("menu-open", open);
+  }
+
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
+  // Klick auf einen Eintrag oder das Logo schließt das Menü (Capture: vor dem Anker-Scrollen)
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !nav.classList.contains("is-open")) return;
+    setOpen(false);
+    toggle.focus();
+  });
+  // Tab-Taste bleibt im Menü: nach dem letzten Eintrag wieder zum Knopf
+  panel.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || e.shiftKey || !nav.classList.contains("is-open")) return;
+    const links = panel.querySelectorAll("a");
+    if (document.activeElement === links[links.length - 1]) { e.preventDefault(); toggle.focus(); }
+  });
+  // Beim Drehen/Vergrößern oder nach „Zurück“ nicht offen hängen bleiben
+  window.matchMedia("(min-width: 761px)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
+  window.addEventListener("pageshow", () => setOpen(false));
 }
 
 // ---------- Scroll-Fortschritt in der Quicknav ----------
@@ -575,6 +610,7 @@ document.addEventListener("DOMContentLoaded", () => {
   fillRayaTeaser(RAYA_PHOTOS);
   setupSectionParticles();
   setupScrollStory();
+  setupMobileMenu();
   setupProgressBar();
   setupParallax();
   setupMagnetic(".story-cta", 0.25, 8);

@@ -5,7 +5,7 @@ function formatDate(iso) {
 
 function photoTemplate(photo) {
   const media = photo.src
-    ? `<img src="${photo.src}" alt="${photo.caption || 'Foto von Raya'}" loading="lazy">`
+    ? rayaThumbImg(photo.src, photo.caption || "Foto von Raya")
     : `<div class="photo-placeholder" aria-hidden="true">
          <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="30" r="10" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14" r="5" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="9" r="5" stroke="currentColor" stroke-width="2"/><circle cx="36" cy="14" r="5" stroke="currentColor" stroke-width="2"/></svg>
        </div>`;

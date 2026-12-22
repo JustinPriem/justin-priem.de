@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seite nicht gefunden — Justin Priem</title>
+<meta name="robots" content="noindex">
+<!-- GitHub Pages zeigt diese Seite unter jeder falschen Adresse, auch in Unterordnern:
+     deshalb hier nur Pfade, die mit / beginnen. -->
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="shortcut icon" href="/assets/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<style>
+  body {
+    min-height: 100svh; display: flex; flex-direction: column;
+    background: #12121A; color: #ECEAE3; font-family: "Inter", system-ui, sans-serif;
+  }
+  main {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    width: 100%; max-width: 720px; margin: 0 auto; padding: 3rem 1.6rem;
+  }
+  /* Der Faden von der Startseite, hier abgerissen */
+  .nf-thread { width: 100%; height: auto; overflow: visible; margin-bottom: 2.4rem; }
+  .nf-thread path { fill: none; stroke-linecap: round; stroke: #ffc94a; stroke-width: 2.5; }
+  .nf-thread .nf-lost { stroke: #ECEAE3; stroke-width: 2; stroke-dasharray: 1 11; opacity: .35; }
+  h1 { font-family: "Fraunces", serif; font-weight: 600; font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 1.05; letter-spacing: -.01em; margin: 0 0 1rem; }
+  p { margin: 0 0 2rem; line-height: 1.6; color: #A9A7B2; max-width: 46ch; }
+  .nf-home {
+    align-self: flex-start; padding: .85rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: .9rem;
+    color: #12121A; background: #ffc94a; transition: background-color .2s ease;
+  }
+  .nf-home:hover { background: #ffe08a; }
+  ul { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin-top: 2.4rem; }
+  li a { display: inline-block; padding: .5rem 0; color: #C9C7CF; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,201,74,.5); }
+  li a:hover { color: #ffe08a; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="nf-thread" viewBox="0 0 660 90" aria-hidden="true">
+    <path d="M0 62 C80 62 110 18 190 22 S290 74 352 56 c14 -4 20 -14 12 -19 s-19 4 -10 14 s22 6 30 -3"/>
+    <path class="nf-lost" d="M414 34 C470 14 520 70 580 60 S640 34 660 34"/>
+  </svg>
+  <h1>Seite nicht gefunden</h1>
+  <p>Unter dieser Adresse gibt es hier nichts. Vielleicht ist der Link veraltet oder es hat sich ein Tippfehler eingeschlichen.</p>
+  <a class="nf-home" href="/">Zur Startseite</a>
+  <nav aria-label="Alle Bereiche">
+    <ul>
+      <li><a href="/gaming">Gaming</a></li>
+      <li><a href="/minecraft">Minecraft</a></li>
+      <li><a href="/#projects">Projekte</a></li>
+      <li><a href="/cycling">Radfahren</a></li>
+      <li><a href="/raya">Raya</a></li>
+      <li><a href="/unbesiegbar">Unbesiegbar</a></li>
+      <li><a href="/visuals">Visuals</a></li>
+    </ul>
+  </nav>
+</main>
+</body>
+</html>

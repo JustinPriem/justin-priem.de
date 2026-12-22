@@ -155,6 +155,60 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
 }
 .quicknav[data-theme="unbesiegbar"] a.is-active { color: var(--ub-gold); }
 
+/* ---------- Handy-Menü: Knopf in der Leiste, Einträge als Vollbild-Liste ---------- */
+.qn-toggle { display: none; }
+@media (max-width: 760px) {
+  .quicknav { padding-top: 0; padding-bottom: 0; height: 56px; }
+  .qn-logo { padding: .8rem 0; }
+  .qn-toggle {
+    display: inline-flex; align-items: center; gap: .6rem;
+    height: 56px; margin-right: -.6rem; padding: 0 .6rem;
+    background: none; border: 0; color: inherit;
+    font-size: .88rem; font-weight: 500;
+  }
+  .qn-toggle-icon { position: relative; width: 20px; height: 10px; }
+  .qn-toggle-icon::before, .qn-toggle-icon::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px;
+    background: currentColor; transition: transform .25s ease;
+  }
+  .qn-toggle-icon::before { top: 0; }
+  .qn-toggle-icon::after { bottom: 0; }
+  .is-open .qn-toggle-icon::before { transform: translateY(4px) rotate(45deg); }
+  .is-open .qn-toggle-icon::after { transform: translateY(-4px) rotate(-45deg); }
+
+  .quicknav .qn-links {
+    position: absolute; top: 100%; left: 0; right: 0;
+    height: calc(100vh - 56px); height: calc(100dvh - 56px);
+    flex-direction: column; gap: 0;
+    padding: 1rem 1.6rem 2rem;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--hero-bg); color: var(--hero-text);
+    visibility: hidden; opacity: 0;
+    transition: opacity .2s ease, visibility .2s;
+  }
+  .quicknav.is-open .qn-links { visibility: visible; opacity: 1; }
+  .qn-links a {
+    --c: var(--hero-text);
+    flex: 0 1 4.6rem; min-height: 3rem;
+    font-family: "Fraunces", serif; font-weight: 600; font-size: 1.75rem;
+    gap: 1.1rem; opacity: 1;
+    border-bottom: 1px solid rgba(255,255,255,.09);
+  }
+  .qn-links a:last-child { border-bottom: 0; }
+  .qn-links .qn-dot, .qn-links a.is-active .qn-dot { width: 10px; height: 10px; opacity: 1; background: var(--c); transform: none; }
+  .qn-links a[data-section="gaming"]      { --c: var(--gaming-cyan); }
+  .qn-links a[data-section="minecraft"]   { --c: var(--mc-gold); }
+  .qn-links a[data-section="projects"]    { --c: var(--proj-accent); }
+  .qn-links a[data-section="cycling"]     { --c: #E8743C; }
+  .qn-links a[data-section="raya"]        { --c: #DDA08F; }
+  .qn-links a[data-section="unbesiegbar"] { --c: var(--ub-gold); }
+  .qn-links a[data-section="visuals"]     { --c: #33E7C8; }
+  .quicknav[data-theme] .qn-links a.is-active { color: var(--c); }
+  .quicknav.is-open, .quicknav[data-theme].is-open { background: var(--hero-bg); color: var(--hero-text); border-color: rgba(255,255,255,.09); }
+  .is-open .qn-progress { visibility: hidden; }
+  html.menu-open { overflow: hidden; }
+}
+
 /* ---------- Side-Nav (Desktop): Kapitel-"Walze" links, scrollt mit ---------- */
 /* Nur ab 960px, darunter reicht die Quicknav oben. Fixed statt absolute, damit sie
    beim Scrollen an derselben Bildschirmposition bleibt. Statt einer schlichten
@@ -1022,10 +1076,6 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
 .social-link:hover { color: var(--ub-gold); border-color: var(--ub-gold); }
 
 @media (max-width: 640px) {
-  .qn-links { gap: 0; margin-right: -.5rem; }
-  .qn-links a { font-size: 0; gap: 0; width: 26px; height: 40px; margin: -10px 0; justify-content: center; }
-  .qn-dot { width: 8px; height: 8px; }
-
   /* Zwei statt einer Spalte, sonst wird die Karten-Sektion mit 12 Projekten auf
      schmalen Bildschirmen unnötig lang (eine Bildschirmhöhe pro Karte). */
   .project-grid { grid-template-columns: repeat(2, 1fr); gap: .7rem; }
