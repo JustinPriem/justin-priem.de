@@ -42,6 +42,12 @@ Schnellzugriff (Quicknav) fixiert, der zum passenden Kapitel springt und sich
 farblich an das aktuelle Kapitel anpasst. Jedes Kapitel hat außerdem einen
 Button zur vollständigen Unterseite.
 
+Die Kapitel gehen weich ineinander über (Farbverläufe an den Nahtstellen). Ein
+„roter Faden“ läuft mit wechselndem Begleiter-Symbol durch die ganze Seite, die
+Inhalte reagieren auf die Scrollgeschwindigkeit, weiches Trägheits-Scrollen kommt
+von Lenis (CDN), und am Ende verschmelzen die Kapitel-Symbole im Finale zum
+JCP-Monogramm. Bei „reduzierte Bewegung“ im Betriebssystem ist all das abgeschaltet.
+
 ---
 
 ## 1. Lokal ansehen

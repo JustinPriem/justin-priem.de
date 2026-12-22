@@ -1003,7 +1003,7 @@ body { background: var(--hero-bg); }
 }
 
 /* ---------- Footer je nach letztem Kapitel (Unbesiegbar) ---------- */
-#site-footer { background: var(--ub-deep); border-color: rgba(255,201,74,.25); }
+#site-footer { background: var(--hero-bg); border-color: rgba(255,201,74,.25); }
 .footer-name { color: var(--ub-gold-bright); font-family: "Fraunces", serif; font-style: italic; }
 .footer-tag, .social-link { color: rgba(255,248,236,.6); }
 .social-link { border-color: rgba(255,201,74,.25); }
@@ -1021,4 +1021,186 @@ body { background: var(--hero-bg); }
   .project-tag { font-size: .58rem; padding: .16rem .45rem; }
   .project-url { font-size: .6rem; }
   .project-meta { padding: .6rem .65rem .4rem; flex-wrap: wrap; }
+}
+
+/* =====================================================================
+   Ein großes Ganzes: weiche Kapitel-Übergänge, roter Faden, Tempo-Effekte, Finale
+   ===================================================================== */
+
+/* ---------- Weiche Nähte statt harter Kanten ---------- */
+/* Jedes Kapitel (außer dem Hero) beginnt mit einem Streifen in der Endfarbe des
+   Vorgänger-Kapitels, der nach unten in das eigene Kapitel ausblendet. Dafür ist das
+   Padding oben um die Nahthöhe größer, damit kein Text auf dem Farbverlauf liegt. */
+.story { --seam-h: clamp(6rem, 17vh, 11rem); }
+.story:not(.story-hero) { padding-top: calc(var(--seam-h) + 3rem); }
+.story:not(.story-hero)::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0;
+  height: var(--seam-h);
+  z-index: 2;
+  pointer-events: none;
+  background: var(--seam-from, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.78) 24%, rgba(0,0,0,.36) 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.78) 24%, rgba(0,0,0,.36) 58%, transparent 100%);
+}
+.story-gaming      { --seam-from: var(--hero-bg); }
+.story-minecraft   { --seam-from: var(--gaming-bg); }
+.story-projects    { --seam-from: #1d150e; }          /* Erde vom Minecraft-Boden */
+.story-raya        { --seam-from: var(--cycling-paper); }
+.story-unbesiegbar { --seam-from: var(--raya-paper); }
+.story-finale      { --seam-from: #1f0c38; }          /* Mittelton vom Unbesiegbar-Boden */
+.story-cycling     { --seam-from: var(--proj-bg-soft); }
+/* Unbesiegbar endet in genau der Farbe, mit der das Finale beginnt */
+.story-unbesiegbar::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 6rem; z-index: 2; pointer-events: none;
+  background: #1f0c38;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 40%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 40%, transparent 100%);
+}
+
+/* ---------- Roter Faden ---------- */
+main { position: relative; }
+.thread {
+  position: absolute; inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.thread.is-ready { opacity: 1; }
+.thread-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.thread-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s ease; stroke: var(--thread-c); }
+.thread-track path { stroke-width: 2; stroke-dasharray: 1 11; opacity: .35; }
+.thread-fill path { stroke-width: 2.5; opacity: .9; filter: drop-shadow(0 0 5px var(--thread-c)); }
+.thread-traveler {
+  position: absolute; left: 0; top: 0;
+  font-size: 1.5rem; line-height: 1;
+  margin: -.75rem 0 0 -.75rem;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
+  will-change: transform;
+  transition: opacity .35s ease;
+}
+.thread-traveler.is-swapping { animation: traveler-pop .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes traveler-pop {
+  0%   { scale: .2; opacity: 0; }
+  100% { scale: 1; opacity: 1; }
+}
+body[data-theme="hero"]        { --thread-c: #ECEAE3; }
+body[data-theme="gaming"]      { --thread-c: var(--gaming-cyan); }
+body[data-theme="minecraft"]   { --thread-c: var(--mc-gold); }
+body[data-theme="projects"]    { --thread-c: var(--proj-accent); }
+body[data-theme="cycling"]     { --thread-c: var(--cycling-clay); }
+body[data-theme="raya"]        { --thread-c: var(--raya-blush); }
+body[data-theme="unbesiegbar"] { --thread-c: var(--ub-gold); }
+body[data-theme="finale"]      { --thread-c: var(--ub-gold); }
+body { --thread-c: #ECEAE3; }
+@media (max-width: 640px) {
+  .thread-traveler { font-size: 1.15rem; margin: -.58rem 0 0 -.58rem; }
+  .thread-track path { opacity: .28; }
+}
+
+/* ---------- Tempo-Effekte: Inhalte reagieren auf die Scrollgeschwindigkeit ---------- */
+/* --vel (-1 … 1, mit Vorzeichen) und --vel-abs liegen auf <main>, --sp (Position des
+   Kapitels im Viewport, -1 … 1) auf der jeweiligen .story. Es werden die einzelnen
+   Transform-Eigenschaften (translate/scale) genutzt, damit sie nicht mit den
+   Reveal-Transitions auf `transform` kollidieren. */
+.story-inner { transform: skewY(calc(var(--vel, 0) * -1.3deg)); transform-origin: 50% 50%; }
+.story-eyebrow { translate: 0 calc(var(--sp, 0) * -26px); }
+.story h2 { translate: 0 calc(var(--sp, 0) * -14px); scale: calc(1 + var(--vel-abs, 0) * .04) 1; transform-origin: left center; }
+.story-text { translate: 0 calc(var(--sp, 0) * 4px); }
+.story-stats, .story-chips, .story-photo-preview, .mcs-actions { translate: 0 calc(var(--sp, 0) * 16px); }
+.project-card { translate: 0 calc(var(--vel, 0) * (3px + var(--i, 0) * 1.4px)); }
+.story-hero h1, .story-unbesiegbar h2, .story-raya h2 { transform-origin: center; }
+
+/* ---------- Finale: alle Kapitel verschmelzen zum Monogramm ---------- */
+.story-finale {
+  align-items: center;
+  text-align: center;
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  font-family: "Inter", sans-serif;
+  --m: 0; /* Verschmelzungsgrad 0 … 1, wird per JS gesetzt */
+}
+.story-finale .story-bg {
+  background-image:
+    radial-gradient(48% 42% at 50% 38%, rgba(255,201,74,.16), transparent 70%),
+    radial-gradient(40% 35% at 15% 85%, rgba(51,231,255,.07), transparent 70%),
+    radial-gradient(40% 35% at 88% 80%, rgba(255,62,165,.07), transparent 70%);
+}
+.finale-stage {
+  position: relative; z-index: 3;
+  width: min(300px, 70vw); height: min(300px, 70vw);
+  margin: 0 auto 2.2rem;
+}
+.fin-ico {
+  position: absolute; left: 50%; top: 50%;
+  font-size: 2.1rem; line-height: 1;
+  margin: -1.05rem 0 0 -1.05rem;
+  translate: calc((1 - var(--m)) * var(--ax)) calc((1 - var(--m)) * var(--ay));
+  rotate: calc((1 - var(--m)) * var(--ar));
+  scale: calc(1 - var(--m) * .7);
+  opacity: calc(1 - max(0, var(--m) - .78) * 4.5);
+  filter: drop-shadow(0 0 10px rgba(255,201,74,.35));
+  will-change: translate, scale, opacity;
+}
+.fin-mark {
+  position: absolute; inset: 0;
+  margin: auto;
+  width: 148px; height: 148px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #12121A;
+  border: 3px solid var(--ub-gold);
+  box-shadow: 0 0 0 8px rgba(255,201,74,.08), 0 0 60px rgba(255,201,74,.35), inset 0 0 30px rgba(255,201,74,.12);
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  font-size: 2.5rem;
+  letter-spacing: .02em;
+  color: var(--ub-gold-bright);
+  scale: calc(.55 + var(--m) * .45);
+  opacity: calc(max(0, var(--m) - .55) * 2.2);
+  text-shadow: 0 0 22px rgba(255,201,74,.55);
+}
+.fin-mark::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 2px solid var(--ub-gold);
+  opacity: 0;
+}
+.story-finale.is-merged .fin-mark::after { animation: fin-burst 1.4s cubic-bezier(.16,.84,.44,1) both; }
+@keyframes fin-burst {
+  0%   { opacity: .8; scale: 1; }
+  100% { opacity: 0; scale: 2.3; }
+}
+.story-finale.is-merged .fin-mark { animation: fin-breathe 4s ease-in-out 1.4s infinite; }
+@keyframes fin-breathe {
+  0%, 100% { box-shadow: 0 0 0 8px rgba(255,201,74,.08), 0 0 60px rgba(255,201,74,.35), inset 0 0 30px rgba(255,201,74,.12); }
+  50%      { box-shadow: 0 0 0 14px rgba(255,201,74,.05), 0 0 90px rgba(255,201,74,.5), inset 0 0 36px rgba(255,201,74,.2); }
+}
+.story-finale .story-eyebrow { color: var(--ub-gold); }
+.story-finale h2 {
+  font-family: "Fraunces", serif; font-weight: 600;
+  transform-origin: center;
+  background: linear-gradient(90deg, #ECEAE3, var(--ub-gold-bright), #ECEAE3);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.story-finale .story-text { color: var(--hero-dim); margin-left: auto; margin-right: auto; }
+.story-finale .story-cta {
+  color: var(--ub-gold-bright); border-color: rgba(255,201,74,.55);
+  background: rgba(255,201,74,.08);
+}
+.story-finale .story-cta:hover { background: rgba(255,201,74,.18); box-shadow: 0 12px 26px -12px var(--ub-gold); }
+.side-nav[data-theme="finale"] a { color: var(--hero-text); }
+.side-nav[data-theme="finale"] a.is-active { color: var(--ub-gold); }
+.quicknav[data-theme="finale"] a.is-active { color: var(--ub-gold); }
+
+/* Lenis (weiches Trägheits-Scrollen) braucht kein natives smooth-scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .thread { display: none; }
+  .story-inner, .story h2, .project-card { transform: none; translate: none; scale: none; }
+  .story-eyebrow, .story-text, .story-stats, .story-chips, .story-photo-preview, .mcs-actions { translate: none; }
 }

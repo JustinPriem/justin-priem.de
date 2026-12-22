@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/landing.css?v=20261222a">
+<link rel="stylesheet" href="css/landing.css?v=20261222b">
 </head>
 <body>
 
@@ -43,10 +43,19 @@
     <a href="#cycling" data-section="cycling">Radfahren</a>
     <a href="#raya" data-section="raya">Raya</a>
     <a href="#unbesiegbar" data-section="unbesiegbar">Unbesiegbar</a>
+    <a href="#finale" data-section="finale">Ende</a>
   </div>
 </nav>
 
-<main>
+<main id="story-main">
+
+  <!-- Roter Faden: eine Linie läuft durch alle Kapitel, ein Begleiter wandert mit
+       (wird von js/landing.js aufgebaut, ohne JS bleibt der Container leer) -->
+  <div class="thread" id="thread" aria-hidden="true">
+    <svg class="thread-svg thread-track"><path /></svg>
+    <svg class="thread-svg thread-fill"><path /></svg>
+    <span class="thread-traveler" id="thread-traveler">✨</span>
+  </div>
 
   <section id="hero" class="story story-hero" data-theme="hero">
     <div class="story-bg" aria-hidden="true"></div>
@@ -165,6 +174,26 @@
     </div>
   </section>
 
+  <section id="finale" class="story story-finale" data-theme="finale">
+    <div class="story-bg" aria-hidden="true"></div>
+    <div class="section-particles" id="finale-particles-canvas" aria-hidden="true"></div>
+    <div class="finale-stage" id="finale-stage" aria-hidden="true">
+      <span class="fin-ico" style="--ax:-46vmin;--ay:-30vmin;--ar:-40deg">🎮</span>
+      <span class="fin-ico" style="--ax:44vmin;--ay:-34vmin;--ar:35deg">⛏️</span>
+      <span class="fin-ico" style="--ax:-52vmin;--ay:8vmin;--ar:25deg">💻</span>
+      <span class="fin-ico" style="--ax:50vmin;--ay:14vmin;--ar:-30deg">🚲</span>
+      <span class="fin-ico" style="--ax:-30vmin;--ay:40vmin;--ar:-20deg">🐾</span>
+      <span class="fin-ico" style="--ax:32vmin;--ay:42vmin;--ar:45deg">👑</span>
+      <div class="fin-mark" id="fin-mark"><span>JCP</span></div>
+    </div>
+    <div class="story-inner">
+      <p class="story-eyebrow">Ende — Credits</p>
+      <h2>Alles in einem</h2>
+      <p class="story-text">Spiele, Welten, Strecken, eine Hündin und ein bisschen Code: zusammen ergibt das diese Seite. Danke fürs Vorbeischauen.</p>
+      <a class="story-cta" href="#hero">Nochmal von vorn <i aria-hidden="true">↑</i></a>
+    </div>
+  </section>
+
 </main>
 
 <footer id="site-footer"></footer>
@@ -177,6 +206,7 @@
 <script src="minecraft/map-info.js"></script>
 <script src="js/minecraft-builds-data.js"></script>
 <script src="js/particles.js?v=20260828c"></script>
-<script src="js/landing.js?v=20261222a"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/landing.js?v=20261222b"></script>
 </body>
 </html>

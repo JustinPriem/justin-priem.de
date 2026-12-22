@@ -136,6 +136,8 @@ const SECTION_PARTICLE_CONFIG = [
   { id: "hero-particles-canvas", colors: ["#33E7FF", "#C264FF", "#ff3ea5"] },
   { id: "gaming-particles-canvas", colors: ["#33E7FF", "#C264FF", "#ff3ea5"] },
   { id: "unbesiegbar-particles-canvas", colors: ["#ffc94a", "#ff3ea5", "#fff8ec"] },
+  // Finale: alle Kapitelfarben zusammen
+  { id: "finale-particles-canvas", colors: ["#33E7FF", "#FFFF55", "#4FC9B0", "#D45A22", "#C98572", "#ffc94a"] },
 ];
 
 function setupSectionParticles() {
@@ -156,8 +158,8 @@ function setupSectionParticles() {
 // weitesten entfernte Eintrag (±6 Schritte) noch eine positive Skalierung/Deckkraft
 // behält — so bleiben ALLE Punkte sichtbar und klickbar, man kann also z.B. von
 // "Unbesiegbar" direkt zurück zu "Start" springen statt sich durchscrollen zu müssen.
-const SIDE_WHEEL_ORDER = ["hero", "gaming", "minecraft", "projects", "cycling", "raya", "unbesiegbar"];
-const SIDE_WHEEL_ANGLE_STEP = 12; // Grad pro Kapitel-Abstand (7 Kapitel: ±6 Schritte bleiben < 90°)
+const SIDE_WHEEL_ORDER = ["hero", "gaming", "minecraft", "projects", "cycling", "raya", "unbesiegbar", "finale"];
+const SIDE_WHEEL_ANGLE_STEP = 10; // Grad pro Kapitel-Abstand (8 Kapitel: ±7 Schritte bleiben < 90°)
 const SIDE_WHEEL_RADIUS = 205; // px, steuert den vertikalen Abstand der Einträge
 
 function updateSideWheel(theme) {
@@ -204,6 +206,7 @@ function setupScrollStory() {
           link.classList.toggle("is-active", link.dataset.section === theme)
         );
         updateSideWheel(theme);
+        onChapterChange(theme);
       });
     },
     // Löst aus, sobald die Sektion die Viewport-Mitte kreuzt — funktioniert unabhängig
@@ -336,6 +339,7 @@ const TRAIL_ICONS = {
   cycling: "🚲",
   raya: "🐾",
   unbesiegbar: "👑",
+  finale: "✨",
 };
 
 function setupCursorTrails() {
@@ -372,6 +376,192 @@ function setupCursorTrails() {
   });
 }
 
+
+// ---------- Ein großes Ganzes: roter Faden, Tempo-Effekte, Finale, weiches Scrollen ----------
+
+const THREAD_ICONS = {
+  hero: "✨", gaming: "🎮", minecraft: "⛏️", projects: "💻",
+  cycling: "🚲", raya: "🐾", unbesiegbar: "👑", finale: "✨",
+};
+
+// Wird vom Kapitel-Observer aufgerufen: Farbe des Fadens + Symbol des Begleiters wechseln.
+function onChapterChange(theme) {
+  document.body.dataset.theme = theme;
+  const traveler = document.getElementById("thread-traveler");
+  const icon = THREAD_ICONS[theme];
+  if (traveler && icon && traveler.textContent !== icon) {
+    traveler.textContent = icon;
+    traveler.classList.remove("is-swapping");
+    void traveler.offsetWidth; // Animation neu starten
+    traveler.classList.add("is-swapping");
+  }
+}
+
+// Weiches Trägheits-Scrolling (Lenis, dieselbe Bibliothek wie auf der Visuals-Seite).
+// Fehlt die Bibliothek (offline/blockiert), bleibt das normale Scrollen.
+function setupSmoothScroll() {
+  if (prefersReducedMotion || typeof Lenis === "undefined") return;
+  const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+
+  // Anker-Links (#gaming, #hero …) über Lenis scrollen, damit es zur Trägheit passt
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute("href").length < 2) return;
+    const target = document.querySelector(a.getAttribute("href"));
+    if (!target) return;
+    e.preventDefault();
+    lenis.scrollTo(target, { duration: 1.5 });
+  });
+}
+
+function setupFlow() {
+  const main = document.getElementById("story-main");
+  const thread = document.getElementById("thread");
+  if (!main || !thread) return;
+
+  const sections = Array.from(main.querySelectorAll(".story"));
+  const finale = document.getElementById("finale");
+  const stage = document.getElementById("finale-stage");
+  const trackSvg = thread.querySelector(".thread-track");
+  const fillSvg = thread.querySelector(".thread-fill");
+  const traveler = document.getElementById("thread-traveler");
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const gauss = (d, sigma) => Math.exp(-(d * d) / (sigma * sigma));
+
+  // ----- Finale: ohne Bewegung direkt im verschmolzenen Zustand zeigen -----
+  if (prefersReducedMotion && finale) {
+    finale.style.setProperty("--m", "1");
+    finale.classList.add("is-merged");
+  }
+
+  // ----- Pfad des Fadens -----
+  let W = 0, H = 0, baseX = 0, amp = 0, yStart = 0, yEnd = 0, bumps = [];
+
+  function xAt(y) {
+    let x = baseX + Math.sin(y / 260) * amp;
+    const cx = W / 2;
+    for (const b of bumps) {
+      let w;
+      if (b.mode === "start") w = y <= b.c ? 1 : gauss(y - b.c, b.s);
+      else if (b.mode === "end") w = y >= b.c ? 1 : gauss(y - b.c, b.s);
+      else w = gauss(y - b.c, b.s);
+      x += (cx - x) * w;
+    }
+    return x;
+  }
+
+  function build() {
+    W = main.clientWidth;
+    H = main.offsetHeight;
+    const small = W < 640;
+    baseX = W - (small ? 11 : clamp(W * 0.035, 30, 64));
+    amp = small ? 3 : 20;
+
+    const tops = sections.map((sec) => sec.offsetTop);
+    bumps = [];
+    for (let i = 1; i < sections.length - 1; i++) {
+      bumps.push({ c: tops[i] + 70, s: 85, mode: i === 1 ? "start" : "mid" });
+    }
+    yStart = (tops[1] || 600) - 130;
+    if (finale && stage) {
+      // Der Faden endet am oberen Rand des Monogramm-Rings (Radius ca. 74px)
+      yEnd = finale.offsetTop + stage.offsetTop + stage.offsetHeight / 2 - 76;
+      bumps.push({ c: yEnd - 230, s: 150, mode: "end" });
+    } else {
+      yEnd = H - 200;
+    }
+
+    let d = "";
+    for (let y = yStart; y <= yEnd; y += 8) {
+      d += (d ? "L" : "M") + xAt(y).toFixed(1) + "," + y + " ";
+    }
+    [trackSvg, fillSvg].forEach((svg) => {
+      svg.setAttribute("width", W);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.querySelector("path").setAttribute("d", d);
+    });
+    thread.classList.add("is-ready");
+    kick();
+  }
+
+  // ----- Pro Frame: Faden, Tempo, Kapitel-Fortschritt, Finale -----
+  let lastY = window.scrollY, vel = 0, running = false, idle = 0;
+
+  function frame() {
+    const vh = window.innerHeight;
+    const y = window.scrollY;
+    const dy = y - lastY;
+    lastY = y;
+
+    // Geschwindigkeit weich glätten, auf -1 … 1 normieren
+    vel += (dy - vel) * 0.18;
+    if (!prefersReducedMotion) {
+      const n = clamp(vel / 45, -1, 1);
+      main.style.setProperty("--vel", n.toFixed(3));
+      main.style.setProperty("--vel-abs", Math.abs(n).toFixed(3));
+    }
+
+    // Position jedes sichtbaren Kapitels im Viewport (-1 oben … 1 unten) für den Tiefen-Parallax
+    if (!prefersReducedMotion) {
+      sections.forEach((sec) => {
+        const r = sec.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        const sp = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
+        sec.style.setProperty("--sp", sp.toFixed(3));
+      });
+    }
+
+    // Roter Faden: bis zur Bildschirmmitte gezeichnet, Begleiter sitzt an der Spitze
+    if (W && !prefersReducedMotion) {
+      const yDoc = y + vh * 0.55;
+      const ty = clamp(yDoc, yStart, yEnd);
+      const x = xAt(ty);
+      const tilt = clamp((xAt(ty + 6) - xAt(ty - 6)) * 0.35, -18, 18);
+      traveler.style.transform = `translate(${x.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+      traveler.style.opacity = yDoc < yStart - 120 || yDoc >= yEnd ? "0" : "1";
+      fillSvg.style.clipPath = `inset(0 0 ${Math.max(0, H - ty).toFixed(0)}px 0)`;
+    }
+
+    // Finale: Kapitel-Symbole fliegen zusammen und verschmelzen zum Monogramm
+    if (finale && stage && !prefersReducedMotion) {
+      const r = stage.getBoundingClientRect();
+      const c = r.top + r.height / 2;
+      let m = clamp((vh * 0.95 - c) / (vh * 0.45), 0, 1);
+      m = m * m * (3 - 2 * m);
+      finale.style.setProperty("--m", m.toFixed(3));
+      if (m >= 0.98) finale.classList.add("is-merged");
+      else if (m < 0.9) finale.classList.remove("is-merged");
+    }
+
+    // Schleife nur laufen lassen, solange sich etwas bewegt
+    idle = Math.abs(dy) < 0.05 && Math.abs(vel) < 0.05 ? idle + 1 : 0;
+    if (idle > 12) { running = false; return; }
+    requestAnimationFrame(frame);
+  }
+
+  function kick() {
+    if (running) return;
+    running = true;
+    idle = 0;
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("scroll", kick, { passive: true });
+  window.addEventListener("resize", () => { build(); kick(); });
+  // Bilder/Schriften verändern die Seitenhöhe nachträglich -> Pfad neu berechnen
+  if (typeof ResizeObserver === "function") {
+    let lastH = main.offsetHeight;
+    new ResizeObserver(() => {
+      if (Math.abs(main.offsetHeight - lastH) > 4) { lastH = main.offsetHeight; build(); }
+    }).observe(main);
+  }
+  build();
+  kick();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   fillGamingTeaser(GAMES);
   fillMinecraftTeaser();
@@ -384,4 +574,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupParallax();
   setupMagnetic(".story-cta", 0.25, 8);
   setupCursorTrails();
+  setupSmoothScroll();
+  setupFlow();
 });
