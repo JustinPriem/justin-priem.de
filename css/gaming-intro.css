@@ -241,7 +241,7 @@ body.gs-filmtext .gs-ch--type::before { display: none; }
 .gs-plate-label { font-size: .68rem; letter-spacing: .18em; color: var(--dim); }
 .gs-plate-value {
   font-family: "JetBrains Mono", monospace; font-weight: 600;
-  font-size: clamp(1.15rem, 1.9vw, 1.6rem); color: var(--accent);
+  font-size: clamp(1.15rem, 1.9vw, 1.6rem); color: var(--accent); color: color-mix(in srgb, var(--accent) 60%, #fff);
 }
 
 /* Kapitel 4 — Das Feld */

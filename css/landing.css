@@ -51,7 +51,7 @@
   --mc-shadow: #3F3F3F;
 }
 
-body { background: var(--hero-bg); }
+body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; } /* gilt für Quicknav + Footer, Kapitel setzen ihre eigene Schrift */
 
 /* ---------- Partikelfeld je Sektion ---------- */
 /* Liegt IN der jeweiligen .story-Sektion (position: absolute, nicht fixed) und
@@ -167,16 +167,16 @@ body { background: var(--hero-bg); }
 .side-nav {
   display: none;
 }
-@media (min-width: 960px) {
+@media (min-width: 1040px) {
   .side-nav {
     display: block;
     position: fixed;
-    left: 2rem;
+    left: 0;
     top: 50%;
     transform: translateY(-50%);
     z-index: 90;
     height: 440px;
-    width: 220px;
+    width: 252px;
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
@@ -189,7 +189,7 @@ body { background: var(--hero-bg); }
 }
 .side-nav a {
   position: absolute;
-  left: 0;
+  left: 2rem;
   top: 50%;
   display: flex;
   align-items: center;
@@ -225,6 +225,11 @@ body { background: var(--hero-bg); }
   .side-nav a { transition: opacity .3s ease, color .5s ease; }
 }
 
+/* Lichthof in der Grundfarbe des Kapitels: am Übergang zwischen hell und dunkel liegt ein
+   Teil der Einträge noch auf dem anderen Kapitel und wäre sonst nicht lesbar. */
+.side-nav a { text-shadow: 0 0 2px var(--nav-halo, #12121A), 0 0 5px var(--nav-halo, #12121A), 0 0 10px var(--nav-halo, #12121A); }
+.side-nav[data-theme="cycling"], .side-nav[data-theme="raya"] { --nav-halo: var(--cycling-paper); }
+.side-nav[data-theme="unbesiegbar"] { --nav-halo: var(--ub-deep); }
 .side-nav[data-theme="gaming"] a { color: var(--gaming-text); }
 .side-nav[data-theme="gaming"] a.is-active { color: var(--gaming-cyan); }
 .side-nav[data-theme="minecraft"] a { color: #fff; }
@@ -237,6 +242,13 @@ body { background: var(--hero-bg); }
 .side-nav[data-theme="raya"] a.is-active { color: var(--raya-blush); }
 .side-nav[data-theme="unbesiegbar"] a { color: var(--ub-cream); }
 .side-nav[data-theme="unbesiegbar"] a.is-active { color: var(--ub-gold); }
+
+/* Das Projekte-Raster ist breiter als die anderen Kapitel: unterhalb dieser Breite läge
+   die Walze auf den Karten, deshalb blendet sie dort aus. */
+@media (max-width: 1460px) {
+  .side-nav { transition: opacity .3s ease, visibility .3s; }
+  .side-nav[data-theme="projects"] { opacity: 0; visibility: hidden; }
+}
 
 /* ---------- Story-Sections: gemeinsames Gerüst ---------- */
 .story {
@@ -1010,8 +1022,8 @@ body { background: var(--hero-bg); }
 .social-link:hover { color: var(--ub-gold); border-color: var(--ub-gold); }
 
 @media (max-width: 640px) {
-  .qn-links { gap: .9rem; }
-  .qn-links a { font-size: 0; gap: 0; }
+  .qn-links { gap: 0; margin-right: -.5rem; }
+  .qn-links a { font-size: 0; gap: 0; width: 26px; height: 40px; margin: -10px 0; justify-content: center; }
   .qn-dot { width: 8px; height: 8px; }
 
   /* Zwei statt einer Spalte, sonst wird die Karten-Sektion mit 12 Projekten auf
@@ -1037,7 +1049,7 @@ body { background: var(--hero-bg); }
   content: "";
   position: absolute; left: 0; right: 0; top: 0;
   height: var(--seam-h);
-  z-index: 2;
+  z-index: 1;
   pointer-events: none;
   background: var(--seam-from, transparent);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.78) 24%, rgba(0,0,0,.36) 58%, transparent 100%);
@@ -1048,14 +1060,23 @@ body { background: var(--hero-bg); }
 .story-projects    { --seam-from: #1d150e; }          /* Erde vom Minecraft-Boden */
 .story-raya        { --seam-from: var(--cycling-paper); }
 .story-unbesiegbar { --seam-from: var(--raya-paper); }
-.story-finale      { --seam-from: #1f0c38; }          /* Mittelton vom Unbesiegbar-Boden */
+.story-finale      { --seam-from: #1f0c38; }
 .story-cycling     { --seam-from: var(--proj-bg-soft); }
-/* Unbesiegbar endet in genau der Farbe, mit der das Finale beginnt */
-.story-unbesiegbar::after {
+/* Jedes Kapitel läuft unten in genau die Farbe aus, mit der das nächste beginnt. Sonst
+   schneiden Lichtscheine und Raster des Hintergrunds an der Grenze als harte Linie ab.
+   Minecraft endet stattdessen mit seinem Erdboden. */
+.story-hero        { --seam-to: var(--hero-bg); }
+.story-gaming      { --seam-to: var(--gaming-bg); }
+.story-projects    { --seam-to: var(--proj-bg-soft); }
+.story-cycling     { --seam-to: var(--cycling-paper); }
+.story-raya        { --seam-to: var(--raya-paper); }
+.story-unbesiegbar { --seam-to: #1f0c38; }
+.story + .story { margin-top: -1px; } /* keine Haarlinie bei gebrochenen Pixelhöhen */
+.story:not(.story-minecraft):not(.story-finale)::after {
   content: "";
   position: absolute; left: 0; right: 0; bottom: 0;
-  height: 6rem; z-index: 2; pointer-events: none;
-  background: #1f0c38;
+  height: clamp(6rem, 20vh, 12rem); z-index: 1; pointer-events: none;
+  background: var(--seam-to);
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 40%, transparent 100%);
   mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 40%, transparent 100%);
 }
@@ -1064,7 +1085,7 @@ body { background: var(--hero-bg); }
 main { position: relative; }
 .thread {
   position: absolute; inset: 0;
-  z-index: 5;
+  z-index: 2; /* über Hintergrund und Nähten, aber hinter Text und Karten (.story-inner: 3) */
   pointer-events: none;
   opacity: 0;
   transition: opacity .6s ease;
@@ -1077,7 +1098,6 @@ main { position: relative; }
 .thread-traveler {
   position: absolute; left: 0; top: 0;
   font-size: 1.5rem; line-height: 1;
-  margin: -.75rem 0 0 -.75rem;
   filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
   will-change: transform;
   transition: opacity .35s ease;
@@ -1097,7 +1117,7 @@ body[data-theme="unbesiegbar"] { --thread-c: var(--ub-gold); }
 body[data-theme="finale"]      { --thread-c: var(--ub-gold); }
 body { --thread-c: #ECEAE3; }
 @media (max-width: 640px) {
-  .thread-traveler { font-size: 1.15rem; margin: -.58rem 0 0 -.58rem; }
+  .thread-traveler { font-size: 1.15rem; }
   .thread-track path { opacity: .28; }
 }
 

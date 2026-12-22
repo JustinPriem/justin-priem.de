@@ -249,7 +249,7 @@ body {
 .embed-media iframe { width: 100% !important; max-width: 100%; border: none; display: block; }
 .embed-media--strava {
   padding: .15rem;
-  max-height: 420px;
+  max-height: 510px; /* Strava liefert 464–494px, darunter entsteht ein Scrollbalken */
   overflow-y: auto;
 }
 

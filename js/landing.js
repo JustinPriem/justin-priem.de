@@ -178,7 +178,8 @@ function updateSideWheel(theme) {
     // Mindest-Deckkraft, damit auch die äußersten Einträge klar lesbar/klickbar bleiben
     const opacity = Math.max(0.45, scale);
 
-    link.style.transform = `translate(${x.toFixed(1)}px, calc(-50% + ${y.toFixed(1)}px)) scale(${Math.max(scale, 0.2).toFixed(3)})`;
+    // Gestauchte Skalierung: auch die äußersten Einträge bleiben lesbar
+    link.style.transform = `translate(${x.toFixed(1)}px, calc(-50% + ${y.toFixed(1)}px)) scale(${(0.6 + 0.4 * Math.max(scale, 0)).toFixed(3)})`;
     link.style.opacity = opacity.toFixed(2);
     link.style.zIndex = String(100 - Math.abs(d));
     link.style.pointerEvents = "auto";
@@ -456,7 +457,7 @@ function setupFlow() {
     W = main.clientWidth;
     H = main.offsetHeight;
     const small = W < 640;
-    baseX = W - (small ? 11 : clamp(W * 0.035, 30, 64));
+    baseX = W - (small ? 16 : clamp(W * 0.035, 30, 64));
     amp = small ? 3 : 20;
 
     const tops = sections.map((sec) => sec.offsetTop);
@@ -488,16 +489,19 @@ function setupFlow() {
   }
 
   // ----- Pro Frame: Faden, Tempo, Kapitel-Fortschritt, Finale -----
-  let lastY = window.scrollY, vel = 0, running = false, idle = 0;
+  let lastY = window.scrollY, lastT = 0, vel = 0, running = false, idle = 0;
 
-  function frame() {
+  function frame(now) {
     const vh = window.innerHeight;
     const y = window.scrollY;
     const dy = y - lastY;
     lastY = y;
 
-    // Geschwindigkeit weich glätten, auf -1 … 1 normieren
-    vel += (dy - vel) * 0.18;
+    // Geschwindigkeit in px pro 1/60 s, damit der Effekt auf 60- und 165-Hz-Bildschirmen
+    // gleich stark ist; weich geglättet und auf -1 … 1 normiert
+    const dt = clamp(now - lastT, 1, 100) / 16.67;
+    lastT = now;
+    vel += (clamp(dy / dt, -120, 120) - vel) * (1 - Math.pow(0.82, dt));
     if (!prefersReducedMotion) {
       const n = clamp(vel / 45, -1, 1);
       main.style.setProperty("--vel", n.toFixed(3));
@@ -520,7 +524,7 @@ function setupFlow() {
       const ty = clamp(yDoc, yStart, yEnd);
       const x = xAt(ty);
       const tilt = clamp((xAt(ty + 6) - xAt(ty - 6)) * 0.35, -18, 18);
-      traveler.style.transform = `translate(${x.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+      traveler.style.transform = `translate(${x.toFixed(1)}px, ${ty.toFixed(1)}px) translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg)`;
       traveler.style.opacity = yDoc < yStart - 120 || yDoc >= yEnd ? "0" : "1";
       fillSvg.style.clipPath = `inset(0 0 ${Math.max(0, H - ty).toFixed(0)}px 0)`;
     }
@@ -546,6 +550,7 @@ function setupFlow() {
     if (running) return;
     running = true;
     idle = 0;
+    lastT = performance.now();
     requestAnimationFrame(frame);
   }
 

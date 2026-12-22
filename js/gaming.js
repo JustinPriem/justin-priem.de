@@ -35,19 +35,19 @@ function cardTemplate(game, index) {
           <span class="stat-label">Spielzeit</span>
           <span class="stat-value">${game.hours.toLocaleString("de-DE")} h</span>
         </div>
-        <div class="stat">
+        ${game.since ? `<div class="stat">
           <span class="stat-label">Seit</span>
           <span class="stat-value">${game.since}</span>
-        </div>
+        </div>` : ""}
       </div>
 
-      <div class="rank-block">
+      ${game.rank ? `<div class="rank-block">
         <div class="rank-label">
           <span>Rang</span>
           <span class="rank-value">${game.rank}</span>
         </div>
         <div class="rank-bar"><span style="width:${game.rankPct}%"></span></div>
-      </div>
+      </div>` : ""}
 
       <p class="highlight">${game.highlight}</p>
     </div>

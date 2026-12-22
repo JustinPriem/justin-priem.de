@@ -187,11 +187,11 @@ body {
   padding: .2rem .55rem;
   border-radius: 999px;
   letter-spacing: .04em;
-  background: rgba(0,0,0,.5);
+  background: rgba(6,8,16,.78);
   border: 1px solid var(--panel-line);
 }
 .status--active { color: var(--cyan); }
-.status--retired { color: var(--text-dim); }
+.status--retired { color: #C3CEDA; }
 
 .game-body { padding: 1.1rem 1.2rem 1.3rem; }
 .game-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .9rem; }
@@ -200,6 +200,7 @@ body {
   font-family: "JetBrains Mono", monospace;
   font-size: .68rem;
   color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 60%, #fff); /* dunkle Akzentfarben lesbar halten */
   white-space: nowrap;
 }
 
