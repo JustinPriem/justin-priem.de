@@ -36,8 +36,8 @@ Website ganz normal weiter — du pflegst die Inhalte dann wie unten
 beschrieben direkt in den Daten-Dateien.
 
 `index.html` ist als **Scrollytelling-Seite** gebaut: Beim Runterscrollen
-wandert man durch drei Kapitel (Gaming → Radfahren → Raya), jedes im eigenen
-Theme, mit Live-Statistiken aus den jeweiligen Daten-Dateien. Oben bleibt ein
+wandert man durch die Kapitel (Gaming → Minecraft → Projekte → Radfahren → Raya →
+Unbesiegbar), jedes im eigenen Theme, mit Live-Statistiken aus den jeweiligen Daten-Dateien. Oben bleibt ein
 Schnellzugriff (Quicknav) fixiert, der zum passenden Kapitel springt und sich
 farblich an das aktuelle Kapitel anpasst. Jedes Kapitel hat außerdem einen
 Button zur vollständigen Unterseite.

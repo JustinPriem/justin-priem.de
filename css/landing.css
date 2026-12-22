@@ -43,25 +43,15 @@
   --ub-gold-bright: #ffe08a;
   --ub-pink: #ff3ea5;
   --ub-cream: #fff8ec;
+
+  --mc-night: #0D1220;
+  --mc-night-high: #1A2442;
+  --mc-gold: #FFFF55;
+  --mc-lore: #AAAAAA;
+  --mc-shadow: #3F3F3F;
 }
 
 body { background: var(--hero-bg); }
-
-/* ---------- Farb-Pulsschlag beim Kapitelwechsel ---------- */
-.theme-pulse {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--pulse-color, #33E7FF) 55%, transparent) 0%, transparent 65%);
-}
-.theme-pulse.is-pulsing { animation: theme-pulse-anim .9s ease-out; }
-@keyframes theme-pulse-anim {
-  0%   { opacity: 0; }
-  12%  { opacity: .4; }
-  100% { opacity: 0; }
-}
 
 /* ---------- Partikelfeld je Sektion ---------- */
 /* Liegt IN der jeweiligen .story-Sektion (position: absolute, nicht fixed) und
@@ -129,6 +119,13 @@ body { background: var(--hero-bg); }
   color: var(--gaming-text);
 }
 .quicknav[data-theme="gaming"] a.is-active { color: var(--gaming-cyan); }
+
+.quicknav[data-theme="minecraft"] {
+  background: rgba(13,18,32,.8);
+  border-color: rgba(255,255,255,.14);
+  color: #fff;
+}
+.quicknav[data-theme="minecraft"] a.is-active { color: var(--mc-gold); }
 
 .quicknav[data-theme="projects"] {
   background: rgba(16,30,27,.75);
@@ -230,6 +227,8 @@ body { background: var(--hero-bg); }
 
 .side-nav[data-theme="gaming"] a { color: var(--gaming-text); }
 .side-nav[data-theme="gaming"] a.is-active { color: var(--gaming-cyan); }
+.side-nav[data-theme="minecraft"] a { color: #fff; }
+.side-nav[data-theme="minecraft"] a.is-active { color: var(--mc-gold); }
 .side-nav[data-theme="projects"] a { color: var(--proj-text); }
 .side-nav[data-theme="projects"] a.is-active { color: var(--proj-accent); }
 .side-nav[data-theme="cycling"] a { color: var(--cycling-ink); }
@@ -503,6 +502,146 @@ body { background: var(--hero-bg); }
 }
 .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .chip-value { color: var(--gaming-amber); font-weight: 600; }
+
+/* ---------- Minecraft-Kapitel ---------- */
+/* Nachthimmel mit Pixel-Sternen und eckigem Mond, unten ein Streifen Gras/Erde — dieselben
+   selbst gezeichneten Texturen wie auf minecraft.html (assets/minecraft/). Schrift und
+   Knöpfe im Stil der Spielmenüs (Pixelify Sans, Stein-Textur, harter Textschatten). */
+.story-minecraft {
+  --mcs-px: 3px; /* Größe eines Textur-Pixels */
+  background: var(--mc-night);
+  color: #fff;
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+  padding-bottom: calc(5rem + var(--mcs-px) * 24);
+}
+.story-minecraft .story-bg {
+  background-image: linear-gradient(180deg, #070A14 0%, var(--mc-night) 55%, var(--mc-night-high) 100%);
+}
+.mcs-stars {
+  position: absolute; inset: 0 0 20% 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) 6% 14% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 14% 62% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 22% 30% / 6px 6px no-repeat,
+    linear-gradient(#fff, #fff) 31% 8% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 38% 70% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 47% 22% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 55% 52% / 6px 6px no-repeat,
+    linear-gradient(#fff, #fff) 63% 12% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 71% 40% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 79% 74% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 86% 26% / 6px 6px no-repeat,
+    linear-gradient(#fff, #fff) 93% 58% / 3px 3px no-repeat,
+    linear-gradient(#fff, #fff) 97% 10% / 3px 3px no-repeat;
+  opacity: .8;
+  animation: mcs-twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes mcs-twinkle {
+  from { opacity: .85; }
+  to   { opacity: .4; }
+}
+/* Eckiger Mond mit Kratern aus Pixeln */
+.mcs-moon {
+  position: absolute; z-index: 1; pointer-events: none;
+  top: 7rem;
+  right: max(1.6rem, 8vw);
+  width: calc(var(--mcs-px) * 16);
+  height: calc(var(--mcs-px) * 16);
+  background: #E8E4C9;
+  box-shadow:
+    0 0 0 calc(var(--mcs-px) * 2) rgba(232, 228, 201, .12),
+    0 0 60px 10px rgba(232, 228, 201, .12);
+}
+.mcs-moon::before, .mcs-moon::after {
+  content: "";
+  position: absolute;
+  background: #C9C4A3;
+}
+.mcs-moon::before {
+  width: calc(var(--mcs-px) * 4); height: calc(var(--mcs-px) * 3);
+  left: calc(var(--mcs-px) * 3); top: calc(var(--mcs-px) * 4);
+  box-shadow:
+    calc(var(--mcs-px) * 6) calc(var(--mcs-px) * 5) 0 0 #C9C4A3,
+    calc(var(--mcs-px) * 2) calc(var(--mcs-px) * 7) 0 calc(var(--mcs-px) * -1) #D6D1B2;
+}
+.mcs-moon::after {
+  width: calc(var(--mcs-px) * 2); height: calc(var(--mcs-px) * 2);
+  right: calc(var(--mcs-px) * 3); top: calc(var(--mcs-px) * 2);
+}
+/* Boden: Erde mit Grasnarbe */
+.mcs-ground {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none;
+  height: calc(var(--mcs-px) * 24);
+  background:
+    linear-gradient(180deg, rgba(10, 6, 2, .35), rgba(10, 6, 2, .8)),
+    url("../assets/minecraft/dirt.png") 0 0 / calc(var(--mcs-px) * 16) repeat;
+  image-rendering: pixelated;
+}
+.mcs-grass {
+  position: absolute; left: 0; right: 0; top: 0;
+  height: calc(var(--mcs-px) * 16);
+  background: url("../assets/minecraft/grass.png") 0 0 / calc(var(--mcs-px) * 16) repeat-x;
+  image-rendering: pixelated;
+}
+
+.story-minecraft .story-eyebrow {
+  color: var(--mc-gold);
+  font-size: .95rem;
+  text-shadow: .12em .12em 0 var(--mc-shadow);
+}
+.story-minecraft h2 {
+  font-size: clamp(2.8rem, 8vw, 4.8rem);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: .02em;
+  text-shadow: .07em .07em 0 var(--mc-shadow);
+}
+.story-minecraft .story-text {
+  max-width: 34rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: #E0E0E0;
+  text-shadow: .1em .1em 0 var(--mc-shadow);
+}
+.story-stats:empty { display: none; }
+.story-minecraft .value {
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--mc-gold);
+  font-variant-numeric: tabular-nums;
+  text-shadow: .08em .08em 0 var(--mc-shadow);
+}
+.story-minecraft .label { font-size: .95rem; color: var(--mc-lore); }
+
+.mcs-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+.story-minecraft .story-cta {
+  margin-top: 0;
+  padding: .55rem 1.2rem;
+  border-radius: 0;
+  border: 2px solid #000;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 500;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .08)),
+    url("../assets/minecraft/stone.png") 0 0 / calc(var(--mcs-px) * 16) repeat;
+  image-rendering: pixelated;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .35), inset -2px -3px 0 rgba(0, 0, 0, .4);
+  text-shadow: .12em .12em 0 var(--mc-shadow);
+}
+.story-minecraft .story-cta:hover {
+  color: var(--mc-gold);
+  border-color: #fff;
+}
+.story-minecraft .story-cta:focus-visible { outline: 3px solid var(--mc-gold); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .story-minecraft { --mcs-px: 2px; }
+  .mcs-moon { top: 5.5rem; }
+  .story-minecraft .story-text { font-size: 1.05rem; }
+}
 
 /* ---------- Projekte-Kapitel ---------- */
 /* Farblich bewusst zwischen Gaming (dunkel/neon) und Radfahren (warmes Papier)

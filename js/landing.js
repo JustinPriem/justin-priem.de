@@ -67,6 +67,19 @@ function fillProjectsTeaser(PROJECTS) {
   }).join("");
 }
 
+function fillMinecraftTeaser() {
+  const stats = document.getElementById("minecraft-stats");
+  if (!stats) return;
+  // Die Daten kommen aus minecraft/map-info.js (vom Render-Skript geschrieben) und
+  // js/minecraft-builds-data.js; fehlt eine der Dateien, entfällt einfach die Kennzahl.
+  const chunks = window.MC_MAP_INFO && window.MC_MAP_INFO.chunks;
+  const builds = Array.isArray(window.MC_BUILDS) ? window.MC_BUILDS.length : 0;
+  let html = "";
+  if (chunks) html += statBlock(chunks, "Chunks erkundet");
+  if (builds) html += statBlock(builds, builds === 1 ? "Bauanleitung" : "Bauanleitungen");
+  stats.innerHTML = html;
+}
+
 function fillRayaTeaser(RAYA_PHOTOS) {
   document.getElementById("raya-stats").innerHTML = statBlock(RAYA_PHOTOS.length, "Fotos");
 
@@ -114,26 +127,6 @@ function animateCount(el) {
   requestAnimationFrame(tick);
 }
 
-// ---------- Farb-Pulsschlag beim Kapitelwechsel ----------
-
-const THEME_PULSE_COLORS = {
-  hero: "#33E7FF",
-  gaming: "#33E7FF",
-  projects: "#4FC9B0",
-  cycling: "#D45A22",
-  raya: "#C98572",
-  unbesiegbar: "#ffc94a",
-};
-
-function triggerThemePulse(theme) {
-  const pulse = document.getElementById("theme-pulse");
-  if (!pulse) return;
-  pulse.style.setProperty("--pulse-color", THEME_PULSE_COLORS[theme] || "#33E7FF");
-  pulse.classList.remove("is-pulsing");
-  void pulse.offsetWidth; // Reflow erzwingen, damit die Animation bei erneutem Zufügen neu startet
-  pulse.classList.add("is-pulsing");
-}
-
 // ---------- Partikelfeld je Sektion ----------
 // Nur in #hero, #gaming und #unbesiegbar (Nutzerentscheidung) — jede Instanz liegt IN
 // ihrer Sektion (position: absolute, siehe .section-particles) und scrollt dadurch mit
@@ -159,13 +152,13 @@ function setupSectionParticles() {
 // entlang eines Kreisbogens (Sinus für die Höhe, Kosinus für Skalierung/Blässe/Rückzug
 // nach links) verpasst — reines 2D-Trigonometrie-Layout statt echtem 3D-Transform,
 // damit der Text lesbar bleibt statt perspektivisch verzerrt zu werden. Winkel-Schritt
-// bewusst klein gehalten (statt vorher 30°), damit bei 6 Kapiteln auch der am
-// weitesten entfernte Eintrag (±5 Schritte) noch eine positive Skalierung/Deckkraft
+// bewusst klein gehalten (statt vorher 30°), damit bei 7 Kapiteln auch der am
+// weitesten entfernte Eintrag (±6 Schritte) noch eine positive Skalierung/Deckkraft
 // behält — so bleiben ALLE Punkte sichtbar und klickbar, man kann also z.B. von
 // "Unbesiegbar" direkt zurück zu "Start" springen statt sich durchscrollen zu müssen.
-const SIDE_WHEEL_ORDER = ["hero", "gaming", "projects", "cycling", "raya", "unbesiegbar"];
-const SIDE_WHEEL_ANGLE_STEP = 15; // Grad pro Kapitel-Abstand
-const SIDE_WHEEL_RADIUS = 200; // px, steuert den vertikalen Abstand der Einträge
+const SIDE_WHEEL_ORDER = ["hero", "gaming", "minecraft", "projects", "cycling", "raya", "unbesiegbar"];
+const SIDE_WHEEL_ANGLE_STEP = 12; // Grad pro Kapitel-Abstand (7 Kapitel: ±6 Schritte bleiben < 90°)
+const SIDE_WHEEL_RADIUS = 205; // px, steuert den vertikalen Abstand der Einträge
 
 function updateSideWheel(theme) {
   const sideLinks = document.querySelectorAll(".side-nav a");
@@ -199,7 +192,6 @@ function setupScrollStory() {
   const sideNav = document.getElementById("side-nav");
   const sections = document.querySelectorAll(".story");
   const navLinks = document.querySelectorAll(".qn-links a");
-  let lastTheme = null;
 
   const themeObserver = new IntersectionObserver(
     (entries) => {
@@ -212,9 +204,6 @@ function setupScrollStory() {
           link.classList.toggle("is-active", link.dataset.section === theme)
         );
         updateSideWheel(theme);
-        // Nicht beim ersten Laden pulsieren, nur bei einem echten Kapitelwechsel
-        if (lastTheme !== null && theme !== lastTheme) triggerThemePulse(theme);
-        lastTheme = theme;
       });
     },
     // Löst aus, sobald die Sektion die Viewport-Mitte kreuzt — funktioniert unabhängig
@@ -342,6 +331,7 @@ function setupMagnetic(selector, strength, maxOffset) {
 const TRAIL_ICONS = {
   hero: "✨",
   gaming: "⚡",
+  minecraft: "⛏️",
   projects: "🔗",
   cycling: "🚲",
   raya: "🐾",
@@ -384,6 +374,7 @@ function setupCursorTrails() {
 
 document.addEventListener("DOMContentLoaded", () => {
   fillGamingTeaser(GAMES);
+  fillMinecraftTeaser();
   fillProjectsTeaser(PROJECTS);
   fillCyclingTeaser(TOURS);
   fillRayaTeaser(RAYA_PHOTOS);
