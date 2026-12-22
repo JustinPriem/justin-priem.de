@@ -21,9 +21,9 @@ const PAW_SVG =
 // Wer nicht scrollt, sieht auch nichts herumfliegen.
 const FX_STEP = { hero: 60, gaming: 74, minecraft: 66, projects: 84, cycling: 24, raya: 40, unbesiegbar: 44, finale: 52 };
 
-function createTravelerFx(thread, traveler, xAt) {
+function createTravelerFx(thread, traveler) {
   const MAX_LIVE = 48;
-  let live = 0, lastY = null, lastTheme = "", acc = 0, dist = 0, flip = 1, side = 1;
+  let live = 0, lastS = null, lastTheme = "", acc = 0, dist = 0, flip = 1, lean = 0, side = 1;
 
   function spawn(cls, x, y, content, frames, options) {
     if (live >= MAX_LIVE) return;
@@ -53,18 +53,17 @@ function createTravelerFx(thread, traveler, xAt) {
         ], { duration: fxRand(620, 880) });
       }
     },
-    cycling(x, y, dir) {
-      spawn("fx-dust", x + fxRand(-5, 5), y - dir * 12, {}, [
+    cycling(x, y, hx, hy) { // hx/hy: Fahrtrichtung, der Staub bleibt dahinter
+      spawn("fx-dust", x - hx * 12 + fxRand(-4, 4), y - hy * 12, {}, [
         { transform: "translate(-50%,-50%) scale(.5)", opacity: 0.5 },
-        { transform: `translate(calc(-50% + ${drift(x, 16)}px), calc(-50% + ${-dir * fxRand(10, 24)}px)) scale(${fxRand(2, 3.2)})`, opacity: 0 },
+        { transform: `translate(calc(-50% + ${-hx * fxRand(8, 22) + fxRand(-6, 6)}px), calc(-50% + ${-hy * fxRand(8, 22) - fxRand(2, 10)}px)) scale(${fxRand(2, 3.2)})`, opacity: 0 },
       ], { duration: fxRand(700, 1100), easing: "ease-out" });
     },
-    raya(x, y, dir, slope) {
+    raya(x, y, hx, hy) {
       side *= -1;
-      const len = Math.hypot(slope, 1);
-      const angle = (Math.atan2(slope * dir, -dir) * 180) / Math.PI;
+      const angle = (Math.atan2(hx, -hy) * 180) / Math.PI;
       const at = `translate(-50%,-50%) rotate(${angle.toFixed(0)}deg)`;
-      spawn("fx-paw", x + (side * 9) / len, y - (side * 9 * slope) / len, { html: PAW_SVG }, [
+      spawn("fx-paw", x - side * 9 * hy, y + side * 9 * hx, { html: PAW_SVG }, [
         { transform: `${at} scale(1.5)`, opacity: 0 },
         { transform: `${at} scale(1)`, opacity: 0.6, offset: 0.05 },
         { transform: `${at} scale(1)`, opacity: 0.6, offset: 0.6 },
@@ -104,49 +103,48 @@ function createTravelerFx(thread, traveler, xAt) {
   }
 
   // Haltung des Symbols, abhängig vom zurückgelegten Weg
-  function pose(theme, y, slope, dir) {
+  function pose(theme, hx, hy) {
     switch (theme) {
       case "minecraft": { // ausholen, zuschlagen; der Treffer fällt mit dem Auswurf zusammen
         const p = acc / FX_STEP.minecraft;
         return `rotate(${(p < 0.72 ? 14 - 54 * (p / 0.72) : -40 + 54 * ((p - 0.72) / 0.28)).toFixed(1)}deg)`;
       }
-      case "cycling": { // schaut in Fahrtrichtung und legt sich in die Kurve
-        const heading = slope * dir;
-        if (Math.abs(heading) > 0.12) flip += ((heading > 0 ? -1 : 1) - flip) * 0.14;
-        else flip += (Math.sign(flip || 1) - flip) * 0.14;
-        const curve = xAt(y + 40) - 2 * xAt(y) + xAt(y - 40);
-        return `translateY(${(Math.sin(dist / 9) * 1.3).toFixed(1)}px) rotate(${fxClamp(curve * 1.1, -24, 24).toFixed(1)}deg) scaleX(${flip.toFixed(2)})`;
+      case "cycling": { // fährt auf der Linie, schaut in Fahrtrichtung und neigt sich mit der Steigung
+        if (Math.abs(hx) > 0.25) flip += ((hx > 0 ? -1 : 1) - flip) * 0.2;
+        else flip += (Math.sign(flip || 1) - flip) * 0.2;
+        const flat = Math.abs(hx);
+        lean += (fxClamp((Math.atan2(hy, flat) * 180) / Math.PI, -38, 38) * Math.sign(hx || 1) * Math.min(1, flat * 1.6) - lean) * 0.25;
+        return `translateY(${(-9 * flat + Math.sin(dist / 9) * 1.2).toFixed(1)}px) rotate(${lean.toFixed(1)}deg) scaleX(${flip.toFixed(2)})`;
       }
       case "raya": return `rotate(${(Math.sin(dist / 13) * 13).toFixed(1)}deg)`;
       case "gaming": return `rotate(${(Math.sin(dist / 11) * 9).toFixed(1)}deg)`;
       case "projects": return `translateY(${(Math.sin(dist / 26) * 3.5).toFixed(1)}px)`;
       case "unbesiegbar": return `translateY(${(-Math.abs(Math.sin(dist / 30)) * 11).toFixed(1)}px) rotate(${(Math.sin(dist / 30) * 9).toFixed(1)}deg)`;
-      default: return `rotate(${(dist / 3 % 360).toFixed(1)}deg)`;
+      default: return `rotate(${((dist / 3) % 360).toFixed(1)}deg)`;
     }
   }
 
-  return function update(theme, y, visible) {
+  // s = Weg entlang des Fadens
+  return function update(theme, s, visible, route) {
     if (theme !== lastTheme) { lastTheme = theme; acc = 0; }
-    const dy = lastY === null ? 0 : y - lastY;
-    const from = lastY === null ? y : lastY;
-    lastY = y;
-    const slope = (xAt(y + 6) - xAt(y - 6)) / 12;
-    const dir = dy < 0 ? -1 : 1;
+    const ds = lastS === null ? 0 : s - lastS;
+    lastS = s;
+    const dir = ds < 0 ? -1 : 1;
+    const tip = route.at(s);
 
     // Sprünge (Klick im Menü, neu geladene Seite) hinterlassen keine Spur
-    if (dy && visible && Math.abs(dy) < 500) {
+    if (ds && visible && Math.abs(ds) < 260) {
       const step = FX_STEP[theme] || 60;
-      const way = Math.abs(dy) * Math.hypot(slope, 1);
-      dist += way;
-      acc += way;
+      dist += Math.abs(ds);
+      acc += Math.abs(ds);
       for (let n = 0; acc >= step && n < 4; n++) {
         acc -= step;
-        const ey = y - dir * Math.min(Math.abs(y - from), acc / Math.hypot(slope, 1));
-        emit[theme]?.(xAt(ey), ey, dir, slope);
+        const e = route.at(s - dir * Math.min(Math.abs(ds), acc));
+        emit[theme]?.(e.x, e.y, e.tx * dir, e.ty * dir);
       }
       acc %= step;
     }
-    traveler.style.transform = pose(theme, y, slope, dir);
+    traveler.style.transform = pose(theme, tip.tx * dir, tip.ty * dir);
   };
 }
 
@@ -160,9 +158,9 @@ function setupScrubbing() {
   });
   const items = [...counters];
   const profile = document.getElementById("cycling-profile");
-  if (profile && profile.drawTo) items.push({ el: profile, range: 0.5, apply: profile.drawTo });
 
-  if (prefersReducedMotion) { items.forEach((item) => item.apply(1)); return; }
+  // Das Höhenprofil zeichnet sonst der rote Faden (setupFlow)
+  if (prefersReducedMotion) { items.forEach((item) => item.apply(1)); profile?.drawTo?.(1); return; }
 
   // Breite der fertigen Zahl reservieren, damit beim Hochzählen nichts daneben verrutscht
   const reserve = () => counters.forEach((c) => {
@@ -248,6 +246,7 @@ function fillCyclingProfile(tours) {
   box.setAttribute("role", "img");
   box.setAttribute("aria-label", `Höhenmeter je Tour: ${tours.map((t) => `${t.title} ${t.elevationM.toLocaleString("de-DE")}`).join(", ")}`);
 
+  box.ridge = pts.map(([x, y]) => [x / W, y / H]); // darüber läuft der rote Faden
   const svg = box.querySelector("svg"), dot = box.querySelector(".cp-dot"), labels = [...box.querySelectorAll(".cp-peak")];
   box.drawTo = (p) => {
     const x = p * W;
@@ -338,6 +337,7 @@ function formHeroName(hero, h1, letters) {
     done = true;
     h1.classList.remove("is-forming");
     h1.classList.add("is-formed");
+    window.dispatchEvent(new Event("hero-formed"));
     if (canvas) {
       canvas.style.opacity = "0";
       setTimeout(() => canvas.remove(), 500);

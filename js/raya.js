@@ -95,9 +95,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const sortSelect = document.getElementById("raya-sort");
   function apply() {
-    const sorted = [...RAYA_PHOTOS].sort((a, b) =>
-      sortSelect.value === "newest" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
-    );
+    const sorted = [...RAYA_PHOTOS];
+    if (sortSelect.value === "random") {
+      // Fisher-Yates: jedes Mal eine neue, gleichmäßig gemischte Reihenfolge
+      for (let i = sorted.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
+      }
+    } else {
+      sorted.sort((a, b) => (sortSelect.value === "newest" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+    }
     render(sorted);
   }
   sortSelect.addEventListener("change", apply);

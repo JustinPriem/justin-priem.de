@@ -447,11 +447,8 @@ function setupFlow() {
   const sections = Array.from(main.querySelectorAll(".story"));
   const finale = document.getElementById("finale");
   const stage = document.getElementById("finale-stage");
-  const trackSvg = thread.querySelector(".thread-track");
-  const fillSvg = thread.querySelector(".thread-fill");
   const traveler = document.getElementById("thread-traveler");
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const gauss = (d, sigma) => Math.exp(-(d * d) / (sigma * sigma));
 
   // ----- Finale: ohne Bewegung direkt im verschmolzenen Zustand zeigen -----
   if (prefersReducedMotion && finale) {
@@ -459,59 +456,21 @@ function setupFlow() {
     finale.classList.add("is-merged");
   }
 
-  // ----- Pfad des Fadens -----
-  let W = 0, H = 0, baseX = 0, amp = 0, yStart = 0, yEnd = 0, bumps = [];
-
-  function xAt(y) {
-    let x = baseX + Math.sin(y / 260) * amp;
-    const cx = W / 2;
-    for (const b of bumps) {
-      let w;
-      if (b.mode === "start") w = y <= b.c ? 1 : gauss(y - b.c, b.s);
-      else if (b.mode === "end") w = y >= b.c ? 1 : gauss(y - b.c, b.s);
-      else w = gauss(y - b.c, b.s);
-      x += (cx - x) * w;
-    }
-    return x;
-  }
+  // ----- Faden: Verlauf und Zeichnung kommen aus landing-faden.js -----
+  let route = null, drawThread = null, shown = null;
+  const profile = document.getElementById("cycling-profile");
 
   function build() {
-    W = main.clientWidth;
-    H = main.offsetHeight;
-    const small = W < 640;
-    baseX = W - (small ? 16 : clamp(W * 0.035, 30, 64));
-    amp = small ? 3 : 20;
-
-    const tops = sections.map((sec) => sec.offsetTop);
-    bumps = [];
-    for (let i = 1; i < sections.length - 1; i++) {
-      bumps.push({ c: tops[i] + 70, s: 85, mode: i === 1 ? "start" : "mid" });
-    }
-    yStart = (tops[1] || 600) - 130;
-    if (finale && stage) {
-      // Der Faden endet am oberen Rand des Monogramm-Rings (Radius ca. 74px)
-      yEnd = finale.offsetTop + stage.offsetTop + stage.offsetHeight / 2 - 76;
-      bumps.push({ c: yEnd - 230, s: 150, mode: "end" });
-    } else {
-      yEnd = H - 200;
-    }
-
-    let d = "";
-    for (let y = yStart; y <= yEnd; y += 8) {
-      d += (d ? "L" : "M") + xAt(y).toFixed(1) + "," + y + " ";
-    }
-    [trackSvg, fillSvg].forEach((svg) => {
-      svg.setAttribute("width", W);
-      svg.setAttribute("height", H);
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      svg.querySelector("path").setAttribute("d", d);
-    });
+    if (prefersReducedMotion) return;
+    route = buildThreadRoute(main);
+    drawThread = renderThread(thread, route, main.clientWidth, main.offsetHeight);
+    main.classList.add("has-thread");
     thread.classList.add("is-ready");
     kick();
   }
 
   // ----- Pro Frame: Faden, Tempo, Kapitel-Fortschritt, Finale -----
-  const travelerFx = prefersReducedMotion ? null : createTravelerFx(thread, traveler, xAt);
+  const travelerFx = prefersReducedMotion ? null : createTravelerFx(thread, traveler);
   let lastY = window.scrollY, lastT = 0, vel = 0, running = false, idle = 0;
 
   function frame(now) {
@@ -541,19 +500,26 @@ function setupFlow() {
       });
     }
 
-    // Roter Faden: bis zur Bildschirmmitte gezeichnet, Begleiter sitzt an der Spitze
-    if (W && !prefersReducedMotion) {
-      const yDoc = y + vh * 0.55;
-      const ty = clamp(yDoc, yStart, yEnd);
-      const x = xAt(ty);
-      const tilt = clamp((xAt(ty + 6) - xAt(ty - 6)) * 0.35, -18, 18);
-      // Als translate/rotate statt transform: sonst skaliert der Symbolwechsel (scale)
-      // die Position mit und das Symbol fliegt vom Bildschirmrand herein.
-      traveler.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${ty.toFixed(1)}px - 50%)`;
-      traveler.style.rotate = `${tilt.toFixed(1)}deg`;
-      traveler.style.opacity = yDoc < yStart - 120 || yDoc >= yEnd ? "0" : "1";
-      travelerFx(document.body.dataset.theme || "hero", ty, yDoc > yStart && yDoc < yEnd);
-      fillSvg.style.clipPath = `inset(0 0 ${Math.max(0, H - ty).toFixed(0)}px 0)`;
+    // Roter Faden: Die Spitze folgt der Bildschirmmitte. Quer- und Kreisstücke läuft sie
+    // etwas nach, statt zu springen.
+    let threadBusy = false;
+    if (route) {
+      const forming = document.querySelector("#hero h1.is-forming"); // erst der Name, dann der Strich
+      const goal = forming ? 0 : route.lengthAt(y + vh * 0.55);
+      if (shown === null) shown = y > vh * 0.3 ? goal : 0;
+      shown += (goal - shown) * (1 - Math.pow(0.86, dt));
+      if (Math.abs(goal - shown) < 0.4) shown = goal;
+      else threadBusy = true;
+      const tip = route.at(shown);
+      drawThread(shown);
+      traveler.style.translate = `calc(${tip.x.toFixed(1)}px - 50%) calc(${tip.y.toFixed(1)}px - 50%)`;
+      const visible = shown > 1 && shown < route.length - 2;
+      traveler.style.opacity = visible ? "1" : "0";
+      travelerFx(document.body.dataset.theme || "hero", shown, visible, route);
+      if (profile?.drawTo) {
+        const { from, to, x, w } = route.profile;
+        profile.drawTo(shown <= route.S[from] ? 0 : shown >= route.S[to] ? 1 : clamp((tip.x - x) / w, 0, 1));
+      }
     }
 
     // Finale: Kapitel-Symbole fliegen zusammen und verschmelzen zum Monogramm
@@ -568,7 +534,7 @@ function setupFlow() {
     }
 
     // Schleife nur laufen lassen, solange sich etwas bewegt
-    idle = Math.abs(dy) < 0.05 && Math.abs(vel) < 0.05 ? idle + 1 : 0;
+    idle = !threadBusy && Math.abs(dy) < 0.05 && Math.abs(vel) < 0.05 ? idle + 1 : 0;
     if (idle > 12) { running = false; return; }
     requestAnimationFrame(frame);
   }
@@ -590,6 +556,8 @@ function setupFlow() {
       if (Math.abs(main.offsetHeight - lastH) > 4) { lastH = main.offsetHeight; build(); }
     }).observe(main);
   }
+  document.fonts?.ready.then(build); // Schriften ändern Breite und Lage des Namens
+  window.addEventListener("hero-formed", kick);
   build();
   kick();
 }

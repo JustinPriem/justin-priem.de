@@ -945,6 +945,10 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
 .cp-peak--edge { --lx: -80%; } /* ganz rechts: im Bild bleiben */
 .cp-peak.is-on { opacity: 1; transform: translate(var(--lx, -50%), -140%); }
 
+/* Mit rotem Faden: er selbst zeichnet die Linie über die Berge */
+.has-thread .cp-line, .has-thread .cp-dot { display: none; }
+.has-thread .story-cycling .story-inner { transform: none; } /* sonst rutschen Text und Faden beim Scrollen auseinander */
+
 /* ---------- Raya-Kapitel ---------- */
 .story-raya {
   background: var(--raya-paper);
@@ -1177,9 +1181,13 @@ main { position: relative; }
 }
 .thread.is-ready { opacity: 1; }
 .thread-svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.thread-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s ease; stroke: var(--thread-c); }
+.thread-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: url(#faden-farbe); }
 .thread-track path { stroke-width: 2; stroke-dasharray: 1 11; opacity: .35; }
-.thread-fill path { stroke-width: 2.5; opacity: .9; filter: drop-shadow(0 0 5px var(--thread-c)); }
+.thread-fill path { stroke-width: 2.5; opacity: .9; filter: drop-shadow(0 0 5px currentColor); }
+.thread-extra { opacity: 0; transition: opacity .35s ease; }
+.thread-extra.is-on { opacity: 1; }
+.thread-extra path { stroke-width: 2; opacity: .55; }
+.thread-extra circle { fill: url(#faden-farbe); stroke: none; }
 .thread-traveler {
   position: absolute; left: 0; top: 0;
   font-size: 1.5rem; line-height: 1;
@@ -1198,15 +1206,6 @@ main { position: relative; }
 .fx-button { font-size: 1.05rem; font-weight: 700; }
 .fx-spark { font-size: .85rem; }
 
-body[data-theme="hero"]        { --thread-c: #ECEAE3; }
-body[data-theme="gaming"]      { --thread-c: var(--gaming-cyan); }
-body[data-theme="minecraft"]   { --thread-c: var(--mc-gold); }
-body[data-theme="projects"]    { --thread-c: var(--proj-accent); }
-body[data-theme="cycling"]     { --thread-c: var(--cycling-clay); }
-body[data-theme="raya"]        { --thread-c: var(--raya-blush); }
-body[data-theme="unbesiegbar"] { --thread-c: var(--ub-gold); }
-body[data-theme="finale"]      { --thread-c: var(--ub-gold); }
-body { --thread-c: #ECEAE3; }
 @media (max-width: 640px) {
   .thread-traveler { font-size: 1.15rem; }
   .thread-track path { opacity: .28; }

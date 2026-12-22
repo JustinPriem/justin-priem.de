@@ -233,6 +233,7 @@ js/
   route-spark.js       geteiltes Höhenprofil-Icon (cycling.js + tour.js)
   tour.js              Render-Logik der Tour-Detailseite
   raya-data.js / raya.js         (RAYA_PHOTOS + Render-Logik)
+  landing-faden.js     Startseite: Verlauf des roten Fadens (je Kapitel eine Form)
   landing-dynamik.js   Startseite: Begleiter am Faden, mitlaufende Zahlen, Projektkarten, Partikel-Name
   raya-thumbs.js       Pfade der Raya-Vorschaubilder (Galerie, Startseite, Admin)
   minecraft.js         bindet die gerenderte Karte ein (oder zeigt Platzhalter)
