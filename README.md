@@ -109,8 +109,8 @@ Feld `src` verlinken.
 → `minecraft.html` (verlinkt von `gaming.html`), Karte unter `minecraft/map/`
 
 Realms erlaubt keine Plugins, deshalb gibt es keine Live-Karte. Stattdessen
-wird eine Sicherung der Welt als statische Webkarte gerendert (mit
-[uNmINeD](https://unmined.net), kostenlos für private Nutzung). Die Karte
+wird eine Sicherung der Welt als statische Webkarte gerendert (eigener
+Renderer, Viewer von [uNmINeD](https://unmined.net)). Die Karte
 zeigt den Stand der letzten Sicherung; zum Aktualisieren einfach die
 Schritte wiederholen.
 
@@ -118,53 +118,32 @@ Schritte wiederholen.
    (Stift) → Realm-Einstellungen → „Welt herunterladen“. Die Welt landet als
    lokale Welt in der Weltenliste. Dort Bearbeiten → „Welt exportieren“ →
    ergibt eine `.mcworld`-Datei.
-2. **Karte rendern** (Linux/macOS, im Repo-Ordner):
+2. **Karte rendern** (Windows, macOS oder Linux, im Repo-Ordner; braucht nur
+   Python 3 mit `numpy` und `Pillow`):
 
    ```bash
-   tools/render-minecraft-map.sh ~/Downloads/Realm.mcworld
+   python tools/bedrock_map/render.py "C:/Users/<name>/Downloads/Der Spalt.mcworld"
    ```
 
-   Nur einen Ausschnitt rendern (hält die Karte klein), hier 2000×2000
-   Blöcke um den Spawn:
-
-   ```bash
-   tools/render-minecraft-map.sh ~/Downloads/Realm.mcworld --area='b((-1000,-1000),(1000,1000))'
-   ```
-
-   Das Skript lädt uNmINeD beim ersten Mal nach `.build/` (wird nicht
-   committet), schreibt die Karte nach `minecraft/map/` und das Datum nach
-   `minecraft/map-info.js`.
-
-   **Unter Windows:** `.mcworld` in `.zip` umbenennen und entpacken, die
-   uNmINeD-CLI für Windows von unmined.net laden und im Repo-Ordner
-   ausführen:
-
-   ```
-   unmined-cli.exe web render --world="C:\Pfad\zur\entpackten\Welt" --output="minecraft\map" --imageformat=webp --webp-format=lossy --webp-quality=80 --zoomin=1 --shadows=true -c
-   ```
-
-   Danach `minecraft/map-info.js` mit dem Datum anlegen bzw. anpassen:
-   `window.MC_MAP_INFO = { updated: "2026-12-17" };`
-3. **Ansehen:** `python3 -m http.server` starten und
+   Der Renderer (`tools/bedrock_map/`) liest die Bedrock-Datenbank direkt,
+   ohne externe Programme. Er zeichnet nur Chunks, die in der Welt
+   gespeichert sind, also nur den schon erkundeten Bereich. Er ersetzt
+   `minecraft/map/tiles/`, schreibt die Viewer-Dateien
+   `unmined.map.properties.js`/`unmined.map.regions.js` und das Datum nach
+   `minecraft/map-info.js`. Dauert für ~11.500 Chunks etwa 20 Sekunden.
+   Blockfarben und Biom-Tönungen stehen in `tools/bedrock_map/colors.py`.
+3. **Ansehen:** `python -m http.server` starten und
    `http://localhost:8000/minecraft.html` öffnen.
 4. **Veröffentlichen:** `minecraft/` committen und pushen.
 
-**Ohne Weltdatei, nur aus dem Seed** (so ist die aktuelle Karte entstanden):
-Wenn sich die Realm-Welt nicht als Datei holen lässt, erzeugt
-`tools/generate-seed-map.py` die Welt aus dem Seed mit dem offiziellen
-Minecraft-Server (Java Edition) und rendert sie:
+Ältere Wege, nur noch als Ausweichlösung: `tools/render-minecraft-map.sh`
+rendert mit uNmINeD (unter Windows von Smart App Control blockiert), und
+`tools/generate-seed-map.py` erzeugt nur das Gelände aus dem Seed, ohne
+Bauten.
 
-```bash
-python3 tools/generate-seed-map.py -8206196999277064760 --radius 1024
-```
-
-Das zeigt nur die natürliche Landschaft, keine Bauten. Gelände und Biome
-stimmen seit 1.18 zwischen Java und Bedrock überein, Dörfer und andere
-Strukturen nicht. Das Skript akzeptiert die Minecraft-EULA, braucht Java 25
-(Minecraft 26.x) und für 2048 × 2048 Blöcke etwa 10–15 Minuten.
-
-Hinweise: GitHub Pages erlaubt rund 1 GB pro Seite. Wird die Karte zu groß,
-mit `--area` nur den bespielten Bereich rendern. Spieler-Positionen und
+Hinweise: GitHub Pages erlaubt rund 1 GB pro Seite; die Karte hat aktuell
+etwa 5 MB. Lücken in Chunk-Größe sind Chunks ohne Geländedaten in der
+Sicherung. Spieler-Positionen und
 Gamertags werden absichtlich nicht exportiert. Und da die Karte öffentlich
 ist, kurz mit den Mitspielern abklären, dass ihre Basen sichtbar sein dürfen.
 

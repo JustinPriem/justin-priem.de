@@ -1,6 +1,6 @@
-// Realm-Karte: bindet die von uNmINeD erzeugte Karte (minecraft/map/) ein.
-// minecraft/map-info.js gibt es erst, nachdem tools/render-minecraft-map.sh
-// gelaufen ist — bis dahin zeigt die Seite einen Platzhalter.
+// Realm-Karte: bindet die gerenderte Karte (minecraft/map/) ein.
+// minecraft/map-info.js schreibt tools/bedrock_map/render.py; fehlt die
+// Datei, zeigt die Seite einen Platzhalter.
 (function () {
   const info = window.MC_MAP_INFO;
   const frame = document.getElementById("mc-frame");
@@ -22,6 +22,10 @@
     if (info.version) parts.push(["Minecraft", info.version]);
     if (info.size) parts.push(["Ausschnitt", `${info.size.toLocaleString("de-DE")} × ${info.size.toLocaleString("de-DE")} Blöcke`]);
     document.getElementById("mc-note").hidden = false;
+  } else if (info.source === "world") {
+    parts.push(["Unsere echte Welt", null]);
+    if (info.chunks) parts.push(["Erkundet", `${info.chunks.toLocaleString("de-DE")} Chunks`]);
+    document.getElementById("mc-note-world").hidden = false;
   }
   if (info.updated) {
     const date = new Date(info.updated + "T00:00:00");

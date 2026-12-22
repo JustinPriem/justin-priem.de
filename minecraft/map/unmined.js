@@ -296,7 +296,7 @@ class Unmined {
                 projection: this.viewProjection,
                 resolutions: tileGrid.getResolutions(),
                 maxZoom: mapZoomLevels,
-                zoom: mapZoomLevels - this.#options.maxZoom,
+                zoom: mapZoomLevels - this.#options.maxZoom + (this.#options.defaultZoom ?? 0),
                 constrainResolution: true,
                 showFullExtent: true,
                 constrainOnlyCenter: true,
