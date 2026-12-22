@@ -233,6 +233,7 @@ js/
   route-spark.js       geteiltes Höhenprofil-Icon (cycling.js + tour.js)
   tour.js              Render-Logik der Tour-Detailseite
   raya-data.js / raya.js         (RAYA_PHOTOS + Render-Logik)
+  landing-dynamik.js   Startseite: Begleiter am Faden, mitlaufende Zahlen, Projektkarten, Partikel-Name
   raya-thumbs.js       Pfade der Raya-Vorschaubilder (Galerie, Startseite, Admin)
   minecraft.js         bindet die gerenderte Karte ein (oder zeigt Platzhalter)
 minecraft/
@@ -242,6 +243,7 @@ tools/
   render-minecraft-map.sh   rendert eine .mcworld nach minecraft/map/
   generate-seed-map.py      erzeugt die Welt aus dem Seed und rendert sie
   make-raya-thumbs.py       legt fehlende Raya-Vorschaubilder an
+  make-project-shots.py     fotografiert die Projekt-Websites (nach neuem Eintrag in projects-data.js)
   make-og-images.py         erzeugt die Link-Vorschaubilder (Vorlage: og-bild.html)
 admin/
   index.html           Login (Passwort + GitHub-Token)
@@ -253,5 +255,6 @@ admin/
 assets/
   games/ cycling/ raya/    Bilder (manuell oder über den Admin-Bereich hochgeladen)
   og/                      Vorschaubilder beim Teilen von Links
+  projects/                lange Vorschaubilder der Projektkarten
 ADMIN-SETUP.md        Schritt-für-Schritt-Anleitung für den Admin-Bereich
 ```

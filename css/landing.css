@@ -444,6 +444,13 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
   from { opacity: 0; transform: translateY(28px) scale(.96); filter: blur(6px); }
   to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
+.hero-letter { display: inline-block; will-change: translate; }
+/* Solange die Partikel den Namen bilden, bleibt der echte Text unsichtbar */
+.story-hero h1.is-forming { color: transparent; }
+.story-hero h1.is-formed { transition: color .35s ease, opacity .8s; }
+.story-hero .story-inner.is-visible h1.is-forming .hero-word,
+.story-hero .story-inner.is-visible h1.is-formed .hero-word { animation: none; }
+.hero-forming { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; transition: opacity .4s ease; }
 .story-hero .lede {
   font-family: "Inter", sans-serif;
   font-size: 1.05rem;
@@ -759,7 +766,8 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
 }
 .project-card:hover,
 .project-card:focus-visible {
-  transform: translateY(-5px);
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+  z-index: 1;
   border-color: var(--proj-accent);
   box-shadow: 0 18px 34px -18px rgba(79,201,176,.55);
 }
@@ -795,14 +803,24 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
   object-fit: cover;
   object-position: top;
   display: block;
-  transition: transform .5s cubic-bezier(.16,.84,.44,1), filter .4s ease;
-  filter: saturate(.92);
+}
+/* Langes Vorschaubild: fährt beim Darüberfahren durch die Website (--travel/--roll per JS) */
+.project-shot img { height: auto; min-height: 100%; }
+@media (hover: hover), (prefers-reduced-motion: reduce) {
+  .project-shot img { transition: transform .7s cubic-bezier(.4,0,.2,1); }
 }
 .project-card:hover .project-shot img,
 .project-card:focus-visible .project-shot img {
-  transform: scale(1.06);
-  filter: saturate(1.05);
+  transform: translateY(var(--travel, 0px));
+  transition: transform var(--roll, 2s) cubic-bezier(.35,0,.3,1) .15s;
 }
+/* Lichtreflex, der der Maus folgt */
+.project-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.16), transparent 70%);
+  transition: opacity .3s ease;
+}
+.project-card:hover::after { opacity: 1; }
 .project-meta {
   display: flex; align-items: center; justify-content: space-between; gap: .6rem;
   padding: .8rem .9rem .5rem;
@@ -858,7 +876,7 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
 }
 .story-road {
   position: absolute; z-index: 1; pointer-events: none;
-  left: -5%; right: -5%; bottom: 10%;
+  left: -5%; right: -5%; bottom: 2%;
   width: 110%; height: 140px;
   overflow: visible;
 }
@@ -909,6 +927,23 @@ body { background: var(--hero-bg); font-family: "Inter", system-ui, sans-serif; 
   box-shadow: 0 8px 20px -10px var(--cycling-clay);
 }
 .story-cycling .chip-value { font-family: "IBM Plex Mono", monospace; color: var(--cycling-moss); font-weight: 600; }
+
+/* Höhenprofil: jede Tour ein Berg (Breite = km, Höhe = Hm), wächst beim Scrollen */
+.cycling-profile { position: relative; width: 100%; height: 118px; margin: .4rem 0 1.6rem; }
+.cycling-profile svg { display: block; width: 100%; height: 100%; }
+.cp-area { fill: var(--cycling-moss); opacity: .16; }
+.cp-line { fill: none; stroke: var(--cycling-moss); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cp-dot {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: var(--cycling-clay); box-shadow: 0 0 0 4px rgba(212,90,34,.2); transition: opacity .3s ease;
+}
+.cp-peak {
+  position: absolute; transform: translate(var(--lx, -50%), -80%); opacity: 0; white-space: nowrap;
+  font: 600 .72rem "IBM Plex Mono", monospace; color: var(--cycling-moss);
+  transition: opacity .35s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.cp-peak--edge { --lx: -80%; } /* ganz rechts: im Bild bleiben */
+.cp-peak.is-on { opacity: 1; transform: translate(var(--lx, -50%), -140%); }
 
 /* ---------- Raya-Kapitel ---------- */
 .story-raya {
@@ -1152,6 +1187,17 @@ main { position: relative; }
   will-change: translate, scale;
   transition: opacity .35s ease;
 }
+.thread { overflow-x: clip; }
+/* Was der Begleiter auswirft (js/landing-dynamik.js) */
+.fx { position: absolute; line-height: 1; opacity: 0; will-change: transform, opacity; }
+.fx-block { width: 7px; height: 7px; background: currentColor; box-shadow: inset -2px -2px 0 rgba(0,0,0,.28), inset 1px 1px 0 rgba(255,255,255,.22); }
+.fx-dust { width: 8px; height: 8px; border-radius: 50%; background: #B89A74; }
+.fx-paw { width: 15px; height: 15px; color: #B9745F; }
+.fx-paw svg { display: block; width: 100%; height: 100%; }
+.fx-code { font: 600 .8rem "JetBrains Mono", monospace; color: var(--proj-accent); white-space: nowrap; }
+.fx-button { font-size: 1.05rem; font-weight: 700; }
+.fx-spark { font-size: .85rem; }
+
 body[data-theme="hero"]        { --thread-c: #ECEAE3; }
 body[data-theme="gaming"]      { --thread-c: var(--gaming-cyan); }
 body[data-theme="minecraft"]   { --thread-c: var(--mc-gold); }

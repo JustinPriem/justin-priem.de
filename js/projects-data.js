@@ -6,6 +6,7 @@
  *  name   Anzeigename der Karte
  *  url    volle URL, wird sowohl als Link als auch fürs Vorschaubild genutzt
  *  tag    kurzer Ein-Wort/Zwei-Wort-Tag, z.B. "Shop", "Portfolio"
+ * Vorschaubild nach einem neuen Eintrag erzeugen: python tools/make-project-shots.py <id>
  */
 const PROJECTS = [
   { id: "justin-priem", name: "Justin Priem", url: "https://justin-priem.de/", tag: "Portfolio" },

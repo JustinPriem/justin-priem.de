@@ -1,7 +1,7 @@
 // ---------- Teaser-Inhalte aus den echten Daten-Dateien ----------
 
 function statBlock(value, label) {
-  // data-count = Zielwert für die Zähl-Animation, angezeigter Text kommt erst beim Reveal
+  // data-count = Zielwert, hochgezählt wird beim Scrollen (setupScrubbing in landing-dynamik.js)
   return `<div><span class="value" data-count="${value}">0</span><span class="label">${label}</span></div>`;
 }
 
@@ -46,9 +46,9 @@ function fillProjectsTeaser(PROJECTS) {
 
   document.getElementById("projects-grid").innerHTML = PROJECTS.map((p, i) => {
     const host = new URL(p.url).host;
-    // thum.io rendert synchron beim ersten Aufruf (kein "generating"-Platzhalter
-    // wie bei mshots), danach cacht der Dienst das Bild selbst.
-    const shotSrc = `https://image.thum.io/get/width/700/crop/460/noanimate/${p.url}`;
+    // Langes Vorschaubild aus tools/make-project-shots.py. Fehlt es noch (neues Projekt),
+    // springt thum.io mit einem einfachen Screenshot ein.
+    const fallback = `https://image.thum.io/get/width/700/crop/460/noanimate/${p.url}`;
     return `
       <a class="project-card" style="--i:${i}" href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${p.name} öffnen (neuer Tab)">
         <span class="project-chrome" aria-hidden="true">
@@ -56,7 +56,7 @@ function fillProjectsTeaser(PROJECTS) {
           <span class="project-url">${host}</span>
         </span>
         <span class="project-shot">
-          <img src="${shotSrc}" alt="Vorschau von ${p.name}" loading="lazy" onerror="this.style.display='none'">
+          <img src="assets/projects/${p.id}.webp" alt="Vorschau von ${p.name}" loading="lazy" decoding="async" onerror="this.onerror=()=>{this.style.display='none'};this.src='${fallback}'">
         </span>
         <span class="project-meta">
           <span class="project-name">${p.name}</span>
@@ -100,32 +100,7 @@ function fillRayaTeaser(RAYA_PHOTOS) {
     .join("");
 }
 
-// ---------- Zähl-Animation für Kennzahlen ----------
-
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function animateCount(el) {
-  const target = Number(el.dataset.count);
-  if (Number.isNaN(target) || el.dataset.counted) return;
-  el.dataset.counted = "true";
-
-  if (prefersReducedMotion) {
-    el.textContent = target.toLocaleString("de-DE");
-    return;
-  }
-
-  const duration = 1100;
-  const start = performance.now();
-  const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
-
-  function tick(now) {
-    const progress = Math.min((now - start) / duration, 1);
-    const value = Math.round(target * easeOutExpo(progress));
-    el.textContent = value.toLocaleString("de-DE");
-    if (progress < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-}
 
 // ---------- Partikelfeld je Sektion ----------
 // Nur in #hero, #gaming und #unbesiegbar (Nutzerentscheidung) — jede Instanz liegt IN
@@ -225,7 +200,6 @@ function setupScrollStory() {
         const inner = entry.target;
         inner.classList.add("is-visible");
         inner.closest(".story")?.classList.add("is-visible");
-        inner.querySelectorAll("[data-count]").forEach(animateCount);
         revealObserver.unobserve(inner);
       });
     },
@@ -537,6 +511,7 @@ function setupFlow() {
   }
 
   // ----- Pro Frame: Faden, Tempo, Kapitel-Fortschritt, Finale -----
+  const travelerFx = prefersReducedMotion ? null : createTravelerFx(thread, traveler, xAt);
   let lastY = window.scrollY, lastT = 0, vel = 0, running = false, idle = 0;
 
   function frame(now) {
@@ -577,6 +552,7 @@ function setupFlow() {
       traveler.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${ty.toFixed(1)}px - 50%)`;
       traveler.style.rotate = `${tilt.toFixed(1)}deg`;
       traveler.style.opacity = yDoc < yStart - 120 || yDoc >= yEnd ? "0" : "1";
+      travelerFx(document.body.dataset.theme || "hero", ty, yDoc > yStart && yDoc < yEnd);
       fillSvg.style.clipPath = `inset(0 0 ${Math.max(0, H - ty).toFixed(0)}px 0)`;
     }
 
@@ -623,9 +599,13 @@ document.addEventListener("DOMContentLoaded", () => {
   fillMinecraftTeaser();
   fillProjectsTeaser(PROJECTS);
   fillCyclingTeaser(TOURS);
+  fillCyclingProfile(TOURS);
   fillRayaTeaser(RAYA_PHOTOS);
   setupSectionParticles();
+  setupHeroName();
   setupScrollStory();
+  setupScrubbing();
+  setupProjectCards();
   setupMobileMenu();
   setupProgressBar();
   setupParallax();
