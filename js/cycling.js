@@ -4,7 +4,7 @@ function cardTemplate(tour) {
     : `<svg class="route-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${elevationSpark(tour.elevationM)}" /></svg>`;
 
   return `
-  <a class="tour-card tour-card--${tour.type}" href="tour.html?id=${encodeURIComponent(tour.id)}">
+  <a class="tour-card tour-card--${tour.type}" href="tour?id=${encodeURIComponent(tour.id)}">
     <div class="tour-cover">${cover}<span class="tour-type">${tour.type === "tour" ? `${tour.days} Tage` : "Tagestour"}</span></div>
     <div class="tour-body">
       <p class="tour-route">${tour.route}</p>

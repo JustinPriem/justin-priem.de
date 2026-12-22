@@ -22,7 +22,7 @@ function loadStravaEmbedScript() {
 
 function renderNotFound() {
   document.getElementById("td-main").innerHTML = `
-    <p class="td-notfound">Diese Tour wurde nicht gefunden. <a href="cycling.html">Zurück zur Übersicht</a></p>`;
+    <p class="td-notfound">Diese Tour wurde nicht gefunden. <a href="cycling">Zurück zur Übersicht</a></p>`;
 }
 
 function renderTour(tour) {

@@ -46,8 +46,16 @@ Button zur vollständigen Unterseite.
 
 ## 1. Lokal ansehen
 
-Einfach `index.html` doppelklicken und im Browser öffnen. Es ist kein
-Server nötig, alles läuft rein clientseitig.
+Die Seiten verlinken ohne `.html` (z. B. `/gaming`, `/tour?id=prag`), genau wie auf
+GitHub Pages. Deshalb lokal nicht mehr per Doppelklick auf `index.html` öffnen,
+sondern den kleinen Testserver starten:
+
+```powershell
+python tools/serve.py
+```
+
+und `http://localhost:8000/` öffnen. Auf der Live-Seite wird `.html` in der
+Adressleiste automatisch entfernt, falls jemand einen alten Link mit `.html` benutzt.
 
 ---
 
@@ -132,8 +140,8 @@ Schritte wiederholen.
    `unmined.map.properties.js`/`unmined.map.regions.js` und das Datum nach
    `minecraft/map-info.js`. Dauert für ~11.500 Chunks etwa 20 Sekunden.
    Blockfarben und Biom-Tönungen stehen in `tools/bedrock_map/colors.py`.
-3. **Ansehen:** `python -m http.server` starten und
-   `http://localhost:8000/minecraft.html` öffnen.
+3. **Ansehen:** `python tools/serve.py` starten und
+   `http://localhost:8000/minecraft` öffnen.
 4. **Veröffentlichen:** `minecraft/` committen und pushen.
 
 Ältere Wege, nur noch als Ausweichlösung: `tools/render-minecraft-map.sh`

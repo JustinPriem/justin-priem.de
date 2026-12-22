@@ -50,7 +50,7 @@ const HEADERS = {
  *  days          Anzahl Tage
  *  image         Pfad zu einem Foto (leer = generiertes Höhenprofil)
  *  summary       kurzer Vorschautext für die Kartenübersicht
- *  description   ausführlicher Text, nur auf der Detailseite (tour.html) sichtbar
+ *  description   ausführlicher Text, nur auf der Detailseite (tour) sichtbar
  *  stravaUrl / komootUrl   Fallback-Links, nur auf der Detailseite
  *  embeds        Liste von { type: "strava"|"komoot", label, code }, nur auf
  *                 der Detailseite sichtbar
@@ -139,7 +139,7 @@ async function requireAuth() {
     return false;
   }
   if (sessionStorage.getItem("gh_admin_authed") !== "1" || !getGithubToken()) {
-    window.location.href = "index.html";
+    window.location.href = "./";
     return false;
   }
 
@@ -156,7 +156,7 @@ async function requireAuth() {
   document.getElementById("logout-btn").addEventListener("click", () => {
     sessionStorage.removeItem("gh_admin_authed");
     sessionStorage.removeItem("gh_admin_token");
-    window.location.href = "index.html";
+    window.location.href = "./";
   });
 
   return true;

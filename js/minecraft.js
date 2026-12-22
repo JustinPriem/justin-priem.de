@@ -14,7 +14,7 @@
   }
 
   // Versionsparameter, damit nach neuem Rendern nicht der alte Viewer aus dem Cache kommt
-  map.src = "minecraft/map/index.html?v=" + encodeURIComponent(info.updated || "");
+  map.src = "minecraft/map/?v=" + encodeURIComponent(info.updated || "");
 
   // Infos als Tooltip: Titelzeile weiß, Zeilen grau, Zahlen gelb
   const box = document.getElementById("mc-info");

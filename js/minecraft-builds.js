@@ -9,7 +9,7 @@
   const buildEl = document.getElementById("mb-build");
   if (!BUILDS.length || (!overviewEl && !buildEl)) return;
 
-  const DETAIL = "minecraft-bauwerk.html";
+  const DETAIL = "minecraft-bauwerk";
   const DIRS = { n: "Norden", e: "Osten", s: "Süden", w: "Westen" };
   const ROT = { n: "e", e: "s", s: "w", w: "n" };
   const de = n => n.toLocaleString("de-DE");
@@ -1079,7 +1079,7 @@
 
   // --- Übersicht ---
   if (overviewEl) {
-    // Alte Links wie minecraft-bauwerke.html#dorf-leuchtturm weiterleiten
+    // Alte Links wie minecraft-bauwerke#dorf-leuchtturm weiterleiten
     const old = decodeURIComponent(location.hash.slice(1));
     if (models.some(m => m.build.id === old)) { location.replace(link(old)); return; }
     renderCards(overviewEl, models, false);

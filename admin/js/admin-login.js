@@ -23,7 +23,7 @@ async function init() {
 
   // Schon eingeloggt in dieser Sitzung? Direkt weiter.
   if (sessionStorage.getItem("gh_admin_authed") === "1" && getGithubToken()) {
-    window.location.href = "dashboard.html";
+    window.location.href = "dashboard";
     return;
   }
 
@@ -57,7 +57,7 @@ async function init() {
       }
       sessionStorage.setItem("gh_admin_authed", "1");
 
-      window.location.href = "dashboard.html";
+      window.location.href = "dashboard";
     } catch (err) {
       sessionStorage.removeItem("gh_admin_token");
       sessionStorage.removeItem("gh_admin_authed");
