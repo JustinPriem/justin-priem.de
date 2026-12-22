@@ -1,0 +1,278 @@
+/* Minecraft Bauwerk-Ideen: baut auf css/minecraft.css auf (Himmel, Boden,
+   Knöpfe, Tooltip). Hier nur, was die Bauanleitungen zusätzlich brauchen. */
+
+.mb-eyebrow {
+  margin: 0 0 .3rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-shadow: .12em .12em 0 #3F3F15;
+}
+
+/* --- Übersicht der Bauwerke ----------------------------------------------- */
+.mb-index {
+  position: relative;
+  margin-top: calc(var(--px) * -8);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.mb-card {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: .55rem 1.1rem .55rem .55rem;
+  background: var(--gui);
+  border: 3px solid var(--outline);
+  box-shadow: inset 3px 3px 0 var(--gui-light), inset -3px -3px 0 var(--gui-dark);
+  color: var(--gui-text);
+}
+.mb-card:hover .mb-card-title, .mb-card[aria-current] .mb-card-title { color: #000; }
+.mb-card[aria-current] { outline: 3px solid var(--gold); outline-offset: 0; }
+.mb-card:focus-visible { outline: 3px solid var(--gold); }
+.mb-card-slot {
+  width: 64px; height: 88px;
+  display: block;
+  background: #8B8B8B;
+  border: 3px solid;
+  border-color: var(--slot-dark) var(--gui-light) var(--gui-light) var(--slot-dark);
+}
+.mb-card-art { width: 100%; height: 100%; display: block; }
+.mb-card-body { display: flex; flex-direction: column; gap: .1rem; }
+.mb-card-title { font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.mb-card-meta { font-size: .95rem; color: #5A5A5A; }
+
+/* --- Fenster eines Bauwerks ------------------------------------------------ */
+.mb-window {
+  padding: .6rem 1.2rem 1.4rem;
+  background: var(--gui);
+  border: 3px solid var(--outline);
+  box-shadow:
+    inset 3px 3px 0 var(--gui-light),
+    inset -3px -3px 0 var(--gui-dark),
+    0 18px 0 -6px rgba(0, 0, 0, .35);
+  color: var(--gui-text);
+  scroll-margin-top: 1rem;
+}
+.mb-window-bar { padding: .3rem 0 .4rem; }
+.mb-window-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #2E2E2E;
+}
+
+.mb-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.2rem 2.5rem;
+  align-items: start;
+  margin-bottom: 1.4rem;
+}
+.mb-intro p { margin: 0 0 .7rem; max-width: 46rem; }
+.mb-intro .mb-tagline { font-size: 1.3rem; color: #2E2E2E; }
+.mb-stats { min-width: 15rem; }
+
+/* --- Ansichten -------------------------------------------------------------- */
+.mb-views {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+.mb-panel { min-width: 0; scroll-margin-top: 1rem; }
+.mb-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  min-height: 2.8rem;
+  margin-bottom: .5rem;
+}
+.mb-panel-title { margin: 0; font-size: 1.25rem; font-weight: 500; color: var(--gui-text); }
+.mb-panel-title strong { color: #000; font-weight: 700; }
+.mb-actions { display: flex; gap: .4rem; }
+.mb-icon-btn { min-width: 2.6rem; justify-content: center; padding: .3rem .6rem; font-size: 1.15rem; }
+.mc-btn:disabled { color: #8A8A8A; cursor: default; border-color: var(--outline); filter: grayscale(1) brightness(.85); }
+
+/* Vertiefter Slot, dunkel wie der Nachthimmel */
+.mb-slot {
+  position: relative;
+  border: 3px solid;
+  border-color: var(--slot-dark) var(--gui-light) var(--gui-light) var(--slot-dark);
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(60, 80, 140, .35), transparent 70%),
+    var(--night);
+}
+.mb-slot-3d { height: clamp(440px, 74vh, 700px); }
+.mb-slot-plan { aspect-ratio: 1; }
+.mb-canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+.mb-slot-plan .mb-canvas { cursor: crosshair; }
+
+.mb-north {
+  position: absolute;
+  top: .4rem; left: 50%;
+  transform: translateX(-50%);
+  font-size: .9rem;
+  color: var(--gold);
+  text-shadow: .12em .12em 0 var(--text-shadow);
+  pointer-events: none;
+}
+.mb-hover {
+  position: absolute;
+  z-index: 2;
+  max-width: 17rem;
+  pointer-events: none;
+  color: var(--text);
+}
+.mb-hover .mc-tt-lines li { line-height: 1.35; }
+
+.mb-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .6rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.mb-check input { width: 1.1rem; height: 1.1rem; accent-color: #3C8527; }
+
+/* Schieberegler wie der Lautstärke-Regler im Spiel */
+.mb-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2rem;
+  margin: 0 0 .6rem;
+  background: #000;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 2px #6F6F6F;
+  cursor: pointer;
+}
+.mb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1rem; height: 1.85rem;
+  background: var(--gui);
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 var(--gui-light), inset -2px -2px 0 var(--gui-dark);
+}
+.mb-range::-moz-range-thumb {
+  width: .8rem; height: 1.6rem;
+  border-radius: 0;
+  background: var(--gui);
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 var(--gui-light), inset -2px -2px 0 var(--gui-dark);
+}
+.mb-range:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.mb-step-now {
+  margin: .6rem 0 .4rem;
+  min-height: 1.5em;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #2E2E2E;
+}
+
+.mb-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
+.mb-legend-item { display: inline-flex; align-items: center; gap: .35rem; font-size: 1rem; }
+.mb-legend-item img { width: 28px; height: 28px; image-rendering: auto; }
+.mb-legend-n { color: #5A5A5A; }
+
+/* --- Bauschritte, Material, Tipps ------------------------------------------ */
+.mb-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 1.2rem 2.5rem;
+  margin-top: 2rem;
+}
+.mb-section-title {
+  margin: 0 0 .7rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #2E2E2E;
+}
+.mb-section + .mb-section { margin-top: 1.8rem; }
+
+.mb-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: .8rem; }
+.mb-step {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .7rem;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: inherit;
+}
+.mb-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem; height: 1.9rem;
+  align-self: center;
+  background: #8B8B8B;
+  border: 2px solid;
+  border-color: var(--slot-dark) var(--gui-light) var(--gui-light) var(--slot-dark);
+  color: var(--text);
+  text-shadow: .12em .12em 0 var(--text-shadow);
+}
+.mb-step-head { font-size: 1.2rem; font-weight: 600; color: #2E2E2E; }
+.mb-step-layers { font-size: .95rem; color: #2B5BA8; text-decoration: underline; text-underline-offset: 3px; }
+.mb-step:hover .mb-step-layers { color: #1A3E80; }
+.mb-step:focus-visible { outline: 3px solid #2B5BA8; outline-offset: 3px; }
+.mb-step.is-active .mb-step-num { background: #3C8527; }
+.mb-step-text { margin: .3rem 0 0 2.6rem; max-width: 40rem; }
+
+.mb-inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem .8rem; }
+.mb-item { display: flex; align-items: center; gap: .7rem; }
+.mb-slot-item {
+  position: relative;
+  flex: none;
+  width: 52px; height: 52px;
+  display: grid;
+  place-items: center;
+  background: #8B8B8B;
+  border: 3px solid;
+  border-color: var(--slot-dark) var(--gui-light) var(--gui-light) var(--slot-dark);
+}
+.mb-slot-item img { width: 40px; height: 40px; }
+.mb-count {
+  position: absolute;
+  right: 1px; bottom: -3px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+  text-shadow: .12em .12em 0 var(--text-shadow);
+}
+.mb-item-text { display: flex; flex-direction: column; line-height: 1.25; }
+.mb-item-name { color: #2E2E2E; }
+.mb-item-sub { font-size: .9rem; color: #5A5A5A; }
+
+.mb-tips { display: grid; gap: .6rem; }
+.mb-tips li { position: relative; padding-left: 1.4rem; }
+.mb-tips li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: .5em;
+  width: .55rem; height: .55rem;
+  background: #3C8527;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .3);
+}
+
+.mb-noscript { color: var(--text); }
+
+@media (max-width: 900px) {
+  .mb-head, .mb-views, .mb-lower { grid-template-columns: minmax(0, 1fr); }
+  .mb-slot-3d { height: clamp(380px, 70vh, 560px); }
+}
+@media (max-width: 600px) {
+  .mb-window { padding: .5rem .7rem 1rem; }
+  .mb-step-text { margin-left: 0; }
+  .mb-inv { grid-template-columns: minmax(0, 1fr); }
+}
