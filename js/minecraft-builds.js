@@ -1,12 +1,15 @@
-// Minecraft Bauwerk-Ideen: zeigt die Bauwerke aus js/minecraft-builds-data.js
-// als drehbare 3D-Ansicht, als Bauplan Ebene für Ebene und als Materialliste.
+// Minecraft Bauwerk-Ideen: zeigt die Bauwerke aus js/minecraft-builds-data.js.
+// Übersicht (minecraft-bauwerke.html): Karten mit Vorschaubild.
+// Einzelseite (minecraft-bauwerk.html?id=…): drehbare 3D-Ansicht, Bauplan
+// Ebene für Ebene, Bauschritte und Materialliste.
 // Alle Texturen werden hier gezeichnet (16 × 16 Pixel, wie im Spiel).
 (function () {
   const BUILDS = window.MC_BUILDS || [];
-  const indexEl = document.getElementById("mb-index");
+  const overviewEl = document.getElementById("mb-overview");
   const buildEl = document.getElementById("mb-build");
-  if (!BUILDS.length || !buildEl) return;
+  if (!BUILDS.length || (!overviewEl && !buildEl)) return;
 
+  const DETAIL = "minecraft-bauwerk.html";
   const DIRS = { n: "Norden", e: "Osten", s: "Süden", w: "Westen" };
   const ROT = { n: "e", e: "s", s: "w", w: "n" };
   const de = n => n.toLocaleString("de-DE");
@@ -24,14 +27,22 @@
     };
   }
   const pick = (r, list) => list[Math.floor(r() * list.length)];
+  const noise = (c, r, tones, x0 = 0, y0 = 0, x1 = 16, y1 = 16) => {
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
+    }
+  };
+  const frame = (c, color, w = 1) => {
+    c.fillStyle = color;
+    c.fillRect(0, 0, 16, w); c.fillRect(0, 16 - w, 16, w); c.fillRect(0, 0, w, 16); c.fillRect(16 - w, 0, w, 16);
+  };
 
   // --- Texturen ------------------------------------------------------------
+  const STONE = ["#5d5d5d", "#6f6f6f", "#7e7e7e", "#8c8c8c", "#9d9d9d"];
+  const PLANK = ["#9a7b47", "#a4844e", "#ad8c55", "#9f804a"];
   const PAINT = {
     cobble(c, r) {
-      const tones = ["#5d5d5d", "#6f6f6f", "#7e7e7e", "#8c8c8c", "#9d9d9d"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
+      noise(c, r, STONE);
       c.fillStyle = "#4a4a4a";
       for (let k = 0; k < 9; k++) {
         const x = Math.floor(r() * 16), y = Math.floor(r() * 16), len = 2 + Math.floor(r() * 4);
@@ -50,10 +61,7 @@
       }
     },
     planks(c, r) {
-      const tones = ["#9a7b47", "#a4844e", "#ad8c55", "#9f804a"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
+      noise(c, r, PLANK);
       c.fillStyle = "#735932";
       for (let b = 0; b < 4; b++) {
         c.fillRect(0, b * 4 + 3, 16, 1);
@@ -80,30 +88,21 @@
         c.fillStyle = col; c.fillRect(x, y, 1, 1);
       }
     },
-    glass(c, r) {
+    glass(c) {
       c.fillStyle = "rgba(196, 228, 240, .28)"; c.fillRect(0, 0, 16, 16);
-      c.fillStyle = "rgba(232, 246, 251, .95)";
-      c.fillRect(0, 0, 16, 1); c.fillRect(0, 15, 16, 1); c.fillRect(0, 0, 1, 16); c.fillRect(15, 0, 1, 16);
+      frame(c, "rgba(232, 246, 251, .95)");
       c.fillStyle = "rgba(255, 255, 255, .75)";
       for (let k = 0; k < 3; k++) c.fillRect(3 + k, 5 - k, 1, 1);
       c.fillRect(10, 11, 1, 1); c.fillRect(11, 10, 1, 1);
     },
-    glowstone(c, r) {
-      const tones = ["#f9d27a", "#e7b04b", "#fff0b0", "#c98d30", "#f4c45c"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
-    },
-    lantern(c, r) {
+    glowstone(c, r) { noise(c, r, ["#f9d27a", "#e7b04b", "#fff0b0", "#c98d30", "#f4c45c"]); },
+    lantern(c) {
       c.fillStyle = "#34343c"; c.fillRect(0, 0, 16, 16);
       c.fillStyle = "#f2b54a"; c.fillRect(3, 3, 10, 10);
       c.fillStyle = "#ffe08a"; c.fillRect(5, 5, 6, 6);
       c.fillStyle = "#fff6cf"; c.fillRect(7, 6, 2, 4);
     },
-    lanternTop(c) {
-      c.fillStyle = "#2b2b32"; c.fillRect(0, 0, 16, 16);
-      c.fillStyle = "#4a4a54"; c.fillRect(2, 2, 12, 12);
-    },
+    metal(c, r) { noise(c, r, ["#2b2b32", "#34343c", "#3e3e47"]); },
     barrelSide(c, r) {
       const tones = ["#7a5a34", "#6d4f2c", "#836139"];
       for (let x = 0; x < 16; x++) {
@@ -114,28 +113,19 @@
     },
     barrelTop(c, r) {
       PAINT.barrelSide(c, r);
-      c.fillStyle = "#563f22"; c.fillRect(0, 0, 16, 2); c.fillRect(0, 14, 16, 2); c.fillRect(0, 0, 2, 16); c.fillRect(14, 0, 2, 16);
+      frame(c, "#563f22", 2);
       c.fillStyle = "#3b2a17"; c.fillRect(6, 6, 4, 4);
     },
     haySide(c, r) {
-      const tones = ["#c9a630", "#b8962a", "#d6b644", "#a9862a"];
-      for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
+      noise(c, r, ["#c9a630", "#b8962a", "#d6b644", "#a9862a"]);
       c.fillStyle = "#7a4a1e"; c.fillRect(0, 3, 16, 1); c.fillRect(0, 12, 16, 1);
     },
     hayTop(c, r) {
-      const tones = ["#c9a630", "#b8962a", "#d6b644"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-        c.fillStyle = d > 6.5 ? "#7a4a1e" : pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
+      noise(c, r, ["#c9a630", "#b8962a", "#d6b644"]);
+      frame(c, "#7a4a1e");
     },
     mapSide(c, r) {
-      const tones = ["#5a4126", "#4e3820", "#634829"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
+      noise(c, r, ["#5a4126", "#4e3820", "#634829"]);
       c.fillStyle = "#d8c9a0"; c.fillRect(0, 0, 16, 2);
       c.fillStyle = "#3a2a17"; c.fillRect(2, 5, 12, 1);
     },
@@ -149,18 +139,10 @@
       c.fillStyle = "#c23a2a"; c.fillRect(9, 6, 1, 1);
     },
     bell(c, r) {
-      const tones = ["#e5b83a", "#f5d35a", "#c9992b"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
+      noise(c, r, ["#e5b83a", "#f5d35a", "#c9992b"]);
       c.fillStyle = "#9c7420"; c.fillRect(0, 13, 16, 1);
     },
-    pot(c, r) {
-      const tones = ["#8a4a33", "#7b4231", "#95543a"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
-    },
+    pot(c, r) { noise(c, r, ["#8a4a33", "#7b4231", "#95543a"]); },
     flower(c) {
       c.fillStyle = "#3f7a2a"; c.fillRect(0, 0, 16, 16);
       c.fillStyle = "#c8282a"; c.fillRect(0, 0, 16, 8);
@@ -176,22 +158,30 @@
     },
     compTop(c, r) {
       PAINT.compSide(c, r);
-      const tones = ["#3a2a1a", "#46331f", "#4f6f2c"];
-      for (let y = 2; y < 14; y++) for (let x = 2; x < 14; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
+      noise(c, r, ["#3a2a1a", "#46331f", "#4f6f2c"], 2, 2, 14, 14);
     },
-    pathTop(c, r) {
-      const tones = ["#9c8b4e", "#8f7f45", "#a89657", "#94834a"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = pick(r, tones); c.fillRect(x, y, 1, 1);
-      }
-    },
+    pathTop(c, r) { noise(c, r, ["#9c8b4e", "#8f7f45", "#a89657", "#94834a"]); },
+    dirt(c, r) { noise(c, r, ["#7a5534", "#6b4a2c", "#8a6440", "#73502f"]); },
     pathSide(c, r) {
-      const dirt = ["#7a5534", "#6b4a2c", "#8a6440", "#73502f"];
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-        c.fillStyle = y < 2 ? "#9c8b4e" : pick(r, dirt); c.fillRect(x, y, 1, 1);
-      }
+      PAINT.dirt(c, r);
+      c.fillStyle = "#9c8b4e"; c.fillRect(0, 0, 16, 2);
+    },
+    grassTop(c, r) { noise(c, r, ["#5b8c32", "#679b3a", "#4f7d2b", "#72a541"]); },
+    grassSide(c, r) {
+      PAINT.dirt(c, r);
+      noise(c, r, ["#5b8c32", "#679b3a", "#4f7d2b"], 0, 0, 16, 3);
+      for (let x = 0; x < 16; x++) if (r() < .5) { c.fillStyle = "#4f7d2b"; c.fillRect(x, 3, 1, 1 + Math.floor(r() * 2)); }
+    },
+    mud(c, r) { noise(c, r, ["#3c3837", "#45403d", "#4e4845", "#36312f"]); },
+    water(c, r) {
+      noise(c, r, ["rgba(52, 104, 214, .72)", "rgba(63, 118, 228, .72)", "rgba(44, 92, 196, .72)"]);
+      c.fillStyle = "rgba(170, 205, 255, .55)";
+      for (let k = 0; k < 6; k++) c.fillRect(Math.floor(r() * 13), Math.floor(r() * 16), 3, 1);
+    },
+    lava(c, r) {
+      noise(c, r, ["#d4560f", "#e8721a", "#f59a2a", "#c2420c"]);
+      c.fillStyle = "#ffd25a";
+      for (let k = 0; k < 7; k++) c.fillRect(Math.floor(r() * 14), Math.floor(r() * 16), 2, 1);
     },
     door(c, r) {
       const tones = ["#8a6a3d", "#7e6036", "#957344"];
@@ -209,6 +199,106 @@
       c.fillStyle = "#6e5430";
       c.fillRect(3, 0, 1, 16); c.fillRect(13, 0, 1, 16);
     },
+    furnaceSide(c, r) { noise(c, r, ["#6f6f6f", "#7b7b7b", "#868686", "#636363"]); frame(c, "#555555"); },
+    furnaceTop(c, r) { noise(c, r, ["#7b7b7b", "#868686", "#6f6f6f"]); },
+    furnaceFront(c, r) {
+      PAINT.furnaceSide(c, r);
+      c.fillStyle = "#1e1e1e"; c.fillRect(4, 8, 8, 5);
+      c.fillStyle = "#3a3a3a"; c.fillRect(3, 3, 10, 2);
+      c.fillStyle = "#d06a1a"; c.fillRect(5, 11, 6, 2);
+      c.fillStyle = "#f5b13a"; c.fillRect(6, 12, 4, 1);
+    },
+    blastSide(c, r) {
+      noise(c, r, ["#55555c", "#5f5f66", "#4a4a50"]);
+      c.fillStyle = "#3a3a40"; c.fillRect(0, 0, 16, 2); c.fillRect(0, 14, 16, 2);
+      c.fillStyle = "#8a8a92"; c.fillRect(2, 5, 12, 1); c.fillRect(2, 10, 12, 1);
+    },
+    blastTop(c, r) { noise(c, r, ["#55555c", "#4a4a50"]); frame(c, "#8a8a92"); },
+    blastFront(c, r) {
+      PAINT.blastSide(c, r);
+      c.fillStyle = "#1a1a1e"; c.fillRect(3, 7, 10, 6);
+      c.fillStyle = "#e0782a";
+      for (let x = 4; x < 12; x += 2) c.fillRect(x, 9, 1, 3);
+    },
+    chestSide(c, r) {
+      noise(c, r, ["#a0702a", "#946624", "#ab7a32"]);
+      frame(c, "#5e3c12");
+      c.fillStyle = "#5e3c12"; c.fillRect(0, 5, 16, 1);
+    },
+    chestFront(c, r) {
+      PAINT.chestSide(c, r);
+      c.fillStyle = "#c9c9c9"; c.fillRect(7, 4, 2, 4);
+      c.fillStyle = "#6b6b6b"; c.fillRect(7, 7, 2, 1);
+    },
+    chestTop(c, r) { noise(c, r, ["#a0702a", "#946624", "#ab7a32"]); frame(c, "#5e3c12"); },
+    anvil(c, r) { noise(c, r, ["#3f3f44", "#47474d", "#38383c", "#505056"]); },
+    grindstone(c, r) {
+      noise(c, r, ["#8d8d8d", "#9a9a9a", "#7f7f7f"]);
+      c.fillStyle = "#6a6a6a"; c.fillRect(0, 7, 16, 2);
+    },
+    smithTop(c, r) {
+      noise(c, r, ["#2f2f36", "#383840"]);
+      frame(c, "#6b3f2a", 2);
+      c.fillStyle = "#8a8a92"; c.fillRect(4, 4, 8, 8);
+    },
+    smithSide(c, r) {
+      noise(c, r, ["#4a2f22", "#553627", "#3f281d"]);
+      c.fillStyle = "#2f2f36"; c.fillRect(0, 0, 16, 4);
+      c.fillStyle = "#8a8a92"; c.fillRect(3, 7, 3, 3); c.fillRect(10, 7, 3, 3);
+    },
+    campfireSide(c, r) {
+      c.fillStyle = "#4d3920"; c.fillRect(0, 0, 16, 16);
+      noise(c, r, ["#5b4426", "#4d3920", "#6a5030"], 0, 9, 16, 16);
+      c.fillStyle = "#e8721a"; c.fillRect(3, 6, 10, 3);
+    },
+    campfireTop(c, r) {
+      noise(c, r, ["#5b4426", "#4d3920"]);
+      c.fillStyle = "#f59a2a"; c.fillRect(4, 4, 8, 8);
+      c.fillStyle = "#ffd25a"; c.fillRect(6, 6, 4, 4);
+    },
+    fire(c, r) {
+      noise(c, r, ["rgba(245, 154, 42, .9)", "rgba(232, 114, 26, .85)", "rgba(255, 210, 90, .9)"]);
+      c.clearRect(0, 0, 3, 6); c.clearRect(13, 0, 3, 6); c.clearRect(6, 0, 4, 3);
+    },
+    cauldronSide(c, r) {
+      noise(c, r, ["#3f3f44", "#47474d", "#38383c"]);
+      c.fillStyle = "#2a2a2e"; c.fillRect(0, 12, 4, 4); c.fillRect(12, 12, 4, 4);
+      c.clearRect(4, 13, 8, 3);
+    },
+    cauldronTop(c, r) {
+      PAINT.water(c, r);
+      frame(c, "#3f3f44", 2);
+    },
+    craftTop(c, r) {
+      PAINT.planks(c, r);
+      frame(c, "#6b5132", 1);
+      c.fillStyle = "#6b5132"; c.fillRect(5, 1, 1, 14); c.fillRect(10, 1, 1, 14); c.fillRect(1, 5, 14, 1); c.fillRect(1, 10, 14, 1);
+    },
+    craftSide(c, r) {
+      PAINT.planks(c, r);
+      c.fillStyle = "#6b5132"; c.fillRect(0, 0, 16, 3);
+      c.fillStyle = "#8a8a92"; c.fillRect(3, 6, 1, 6); c.fillRect(2, 6, 3, 1);
+      c.fillStyle = "#6e5430"; c.fillRect(11, 6, 1, 7);
+      c.fillStyle = "#8a8a92"; c.fillRect(10, 5, 3, 2);
+    },
+    bookshelf(c, r) {
+      PAINT.planks(c, r);
+      const books = ["#8e2a20", "#2a4f8e", "#2f7a3a", "#c9a630", "#6a3a7a", "#a85a20"];
+      for (const row of [1, 9]) {
+        c.fillStyle = "#3a2a17"; c.fillRect(1, row, 14, 6);
+        for (let x = 1; x < 15; x++) {
+          if (r() < .15) continue;
+          c.fillStyle = pick(r, books);
+          c.fillRect(x, row + (r() < .3 ? 1 : 0), 1, 6 - (r() < .3 ? 1 : 0));
+        }
+      }
+    },
+    lectern(c, r) {
+      PAINT.planks(c, r);
+      c.fillStyle = "#e6dcc0"; c.fillRect(3, 3, 10, 10);
+      c.fillStyle = "#8e2a20"; c.fillRect(7, 3, 2, 10);
+    },
+    carpet(c, r) { noise(c, r, ["#a12722", "#b02e28", "#962320"]); },
   };
 
   // Gezeichnete Texturen, je Seite unterschiedlich abgedunkelt (Licht von oben)
@@ -232,30 +322,53 @@
 
   // --- Blöcke ----------------------------------------------------------------
   // shape: Form für die Ansicht · solid: voller, undurchsichtiger Würfel
+  // ground: vorhandener Boden, zählt nicht zum Material
   // perItem: wie viele Rasterfelder ein Gegenstand belegt (Türen sind 2 hoch)
   const BLOCKS = {
     cobblestone: { name: "Bruchstein", tex: "cobble", solid: true },
     mossy_cobblestone: { name: "Bemooster Bruchstein", tex: "mossy", solid: true },
+    cobblestone_stairs: { name: "Bruchsteintreppe", tex: "cobble", shape: "stairs" },
     oak_log: { name: "Eichenstamm", tex: { top: "logTop", side: "logSide" }, solid: true },
     oak_planks: { name: "Eichenholzbretter", tex: "planks", solid: true },
     oak_stairs: { name: "Eichenholztreppe", tex: "planks", shape: "stairs" },
+    oak_slab: { name: "Eichenholzstufe", tex: "planks", shape: "slab" },
     glass_pane: { name: "Glasscheibe", tex: "glass", shape: "pane" },
     oak_fence: { name: "Eichenholzzaun", tex: "planks", shape: "fence" },
+    oak_fence_gate: { name: "Eichenholzzauntor", tex: "planks", shape: "gate" },
     oak_door: { name: "Eichenholztür", tex: "door", shape: "door", perItem: 2 },
     ladder: { name: "Leiter", tex: "ladder", shape: "ladder" },
     glowstone: { name: "Leuchtstein", tex: "glowstone", solid: true, glow: true },
-    lantern: { name: "Laterne", tex: { top: "lanternTop", side: "lantern" }, shape: "lantern", glow: true },
+    lantern: { name: "Laterne", tex: { top: "metal", side: "lantern" }, shape: "lantern", glow: true },
     barrel: { name: "Fass", tex: { top: "barrelTop", side: "barrelSide" }, solid: true },
     hay_block: { name: "Strohballen", tex: { top: "hayTop", side: "haySide" }, solid: true },
     cartography_table: { name: "Kartentisch", tex: { top: "mapTop", side: "mapSide" }, solid: true },
-    bell: { name: "Glocke", tex: "bell", shape: "bell", note: "findest du in jedem Dorf" },
+    bell: { name: "Glocke", tex: "bell", shape: "bell", note: "findest du in Dörfern" },
     flower_pot: { name: "Blumentopf mit Mohn", tex: "pot", shape: "pot", note: "je ein Topf und ein Mohn" },
     composter: { name: "Komposter", tex: { top: "compTop", side: "compSide" }, solid: true },
-    dirt_path: { name: "Trampelpfad", tex: { top: "pathTop", side: "pathSide" }, shape: "path", note: "Schaufel auf Gras oder Erde" },
+    dirt_path: { name: "Trampelpfad", tex: { top: "pathTop", side: "pathSide" }, shape: "path", ground: true },
+    grass_block: { name: "Grasblock", tex: { top: "grassTop", side: "grassSide" }, solid: true, ground: true },
+    mud: { name: "Schlamm", tex: "mud", solid: true, note: "Wasserflasche auf Erde" },
+    water: { name: "Wasser", tex: "water", shape: "liquid", liquid: true, note: "mit dem Eimer" },
+    lava: { name: "Lava", tex: "lava", shape: "liquid", liquid: true, glow: true, note: "mit dem Eimer" },
+    furnace: { name: "Ofen", tex: { top: "furnaceTop", side: "furnaceSide", front: "furnaceFront" }, solid: true },
+    blast_furnace: { name: "Schmelzofen", tex: { top: "blastTop", side: "blastSide", front: "blastFront" }, solid: true },
+    chest: { name: "Truhe", tex: { top: "chestTop", side: "chestSide", front: "chestFront" }, shape: "chest" },
+    anvil: { name: "Amboss", tex: "anvil", shape: "anvil" },
+    grindstone: { name: "Schleifstein", tex: "grindstone", shape: "grindstone" },
+    smithing_table: { name: "Schmiedetisch", tex: { top: "smithTop", side: "smithSide" }, solid: true },
+    campfire: { name: "Lagerfeuer", tex: { top: "campfireTop", side: "campfireSide" }, shape: "campfire", glow: true },
+    water_cauldron: { name: "Kessel mit Wasser", tex: { top: "cauldronTop", side: "cauldronSide" }, shape: "cauldron", note: "mit dem Eimer füllen" },
+    crafting_table: { name: "Werkbank", tex: { top: "craftTop", side: "craftSide" }, solid: true },
+    bookshelf: { name: "Bücherregal", tex: { top: "planks", side: "bookshelf" }, solid: true },
+    lectern: { name: "Lesepult", tex: { top: "lectern", side: "planks" }, shape: "lectern" },
+    red_carpet: { name: "Roter Teppich", tex: "carpet", shape: "carpet" },
   };
-  const texKey = (block, face) => {
+  const texKey = (block, face, facing, dir) => {
     const t = BLOCKS[block].tex;
-    return typeof t === "string" ? t : (face === "top" ? t.top : t.side);
+    if (typeof t === "string") return t;
+    if (face === "top") return t.top;
+    if (t.front && facing && facing === dir) return t.front;
+    return t.side;
   };
 
   // --- Bauwerk vorbereiten ---------------------------------------------------
@@ -269,10 +382,11 @@
         if (ch === "." || ch === " ") return null;
         const p = build.palette[ch];
         if (!p || !BLOCKS[p.block]) return null;
-        return { block: p.block, facing: p.facing, half: p.half };
+        return { block: p.block, facing: p.facing, half: p.half, hanging: p.hanging };
       })));
     }
-    return { build, W, D, H, cells, rotations: [cells] };
+    const mats = materials(cells);
+    return { build, W, D, H, cells, rotations: [cells], mats, total: mats.reduce((s, m) => s + m.n, 0) };
   }
 
   // Um 90° im Uhrzeigersinn drehen (von oben gesehen)
@@ -296,6 +410,10 @@
   }
 
   // --- Formen als Quader (Koordinaten innerhalb eines Blocks, 0 bis 1) -------
+  const FENCE_LINK = ["oak_fence", "oak_fence_gate"];
+  const PANE_LINK = ["glass_pane", "oak_door"];
+  const CHAIN = { top: "metal", side: "metal" };
+
   function shapeBoxes(cell, at) {
     const b = BLOCKS[cell.block];
     const solidOrSame = (dx, dz, same) => {
@@ -315,21 +433,27 @@
         if (f === "w") out.push(box(0, y0, 0, .5, y1, 1));
         return out;
       }
+      case "slab":
+        return [cell.half === "top" ? box(0, .5, 0, 1, 1, 1) : box(0, 0, 0, 1, .5, 1)];
       case "fence": {
         const out = [box(.375, 0, .375, .625, 1, .625)];
-        const link = ["oak_fence"];
         for (const [y0, y1] of [[.375, .5625], [.75, .9375]]) {
-          if (solidOrSame(0, -1, link)) out.push(box(.4375, y0, 0, .5625, y1, .375));
-          if (solidOrSame(0, 1, link)) out.push(box(.4375, y0, .625, .5625, y1, 1));
-          if (solidOrSame(-1, 0, link)) out.push(box(0, y0, .4375, .375, y1, .5625));
-          if (solidOrSame(1, 0, link)) out.push(box(.625, y0, .4375, 1, y1, .5625));
+          if (solidOrSame(0, -1, FENCE_LINK)) out.push(box(.4375, y0, 0, .5625, y1, .375));
+          if (solidOrSame(0, 1, FENCE_LINK)) out.push(box(.4375, y0, .625, .5625, y1, 1));
+          if (solidOrSame(-1, 0, FENCE_LINK)) out.push(box(0, y0, .4375, .375, y1, .5625));
+          if (solidOrSame(1, 0, FENCE_LINK)) out.push(box(.625, y0, .4375, 1, y1, .5625));
         }
         return out;
       }
+      case "gate": {
+        const alongX = solidOrSame(-1, 0, FENCE_LINK) || solidOrSame(1, 0, FENCE_LINK);
+        return alongX
+          ? [box(0, .3125, .4375, .125, 1, .5625), box(.875, .3125, .4375, 1, 1, .5625), box(.125, .375, .4375, .875, .9375, .5625)]
+          : [box(.4375, .3125, 0, .5625, 1, .125), box(.4375, .3125, .875, .5625, 1, 1), box(.4375, .375, .125, .5625, .9375, .875)];
+      }
       case "pane": {
-        const link = ["glass_pane", "oak_door"];
-        const n = solidOrSame(0, -1, link), s = solidOrSame(0, 1, link);
-        const w = solidOrSame(-1, 0, link), e = solidOrSame(1, 0, link);
+        const n = solidOrSame(0, -1, PANE_LINK), s = solidOrSame(0, 1, PANE_LINK);
+        const w = solidOrSame(-1, 0, PANE_LINK), e = solidOrSame(1, 0, PANE_LINK);
         const out = [];
         if (n || s || !(e || w)) out.push(box(.4375, 0, n ? 0 : .4375, .5625, 1, s ? 1 : .5625));
         if (e || w || !(n || s)) out.push(box(w ? 0 : .4375, 0, .4375, e ? 1 : .5625, 1, .5625));
@@ -347,13 +471,37 @@
         return [box(.875, 0, 0, 1, 1, 1)];
       }
       case "lantern":
-        return [box(.3125, 0, .3125, .6875, .4375, .6875), box(.375, .4375, .375, .625, .5625, .625, { top: "lanternTop", side: "lanternTop" })];
+        if (cell.hanging) return [
+          box(.3125, .0625, .3125, .6875, .5, .6875),
+          box(.375, .5, .375, .625, .625, .625, CHAIN),
+          box(.46875, .625, .46875, .53125, 1, .53125, CHAIN),
+        ];
+        return [box(.3125, 0, .3125, .6875, .4375, .6875), box(.375, .4375, .375, .625, .5625, .625, CHAIN)];
       case "bell":
+        if (cell.hanging) return [box(.3125, .125, .3125, .6875, .6875, .6875), box(.4375, .6875, .4375, .5625, 1, .5625, CHAIN)];
         return [box(.3125, .1, .3125, .6875, .55, .6875), box(.25, 0, .25, .75, .12, .75)];
       case "pot":
         return [box(.3125, 0, .3125, .6875, .375, .6875), box(.4375, .375, .4375, .5625, .8, .5625, { top: "flower", side: "flower" })];
       case "path":
         return [box(0, 0, 0, 1, .9375, 1)];
+      case "liquid":
+        return [box(0, 0, 0, 1, .875, 1)];
+      case "carpet":
+        return [box(0, 0, 0, 1, .0625, 1)];
+      case "chest":
+        return [box(.0625, 0, .0625, .9375, .875, .9375)];
+      case "anvil":
+        return [box(.125, 0, .125, .875, .25, .875), box(.3125, .25, .25, .6875, .625, .75), box(.1875, .625, 0, .8125, 1, 1)];
+      case "grindstone": {
+        const wood = { top: "planks", side: "planks" };
+        return [box(.125, 0, .375, .25, .5, .625, wood), box(.75, 0, .375, .875, .5, .625, wood), box(.25, .25, .125, .75, .875, .875)];
+      }
+      case "campfire":
+        return [box(0, 0, 0, 1, .4375, 1), box(.1875, .4375, .1875, .8125, .875, .8125, { top: "fire", side: "fire" })];
+      case "cauldron":
+        return [box(0, .1875, 0, 1, 1, 1), box(0, 0, 0, .25, .1875, .25), box(.75, 0, .75, 1, .1875, 1), box(.75, 0, 0, 1, .1875, .25), box(0, 0, .75, .25, .1875, 1)];
+      case "lectern":
+        return [box(0, 0, 0, 1, .125, 1, { top: "planks", side: "planks" }), box(.25, .125, .25, .75, .8125, .75, { top: "planks", side: "planks" }), box(0, .8125, 0, 1, 1, 1)];
       default:
         return [box(0, 0, 0, 1, 1, 1)];
     }
@@ -386,6 +534,11 @@
 
     const get = (x, y, z) => (y < 0 || y > maxY || z < 0 || z >= D || x < 0 || x >= W) ? null : cells[y][z][x];
     const solid = (x, y, z) => { const c = get(x, y, z); return !!(c && BLOCKS[c.block].solid); };
+    const covers = (def, block, x, y, z) => {
+      if (def.solid) return solid(x, y, z);
+      if (def.liquid) { const c = get(x, y, z); return !!(c && (c.block === block || BLOCKS[c.block].solid)); }
+      return false;
+    };
 
     const faces = [];
     const glows = [];
@@ -394,19 +547,19 @@
       if (!cell) continue;
       const def = BLOCKS[cell.block];
       const at = (dx, dy, dz) => get(x + dx, y + dy, z + dz);
+      const full = def.solid || def.liquid;
       for (const b of shapeBoxes(cell, at)) {
-        const full = def.solid;
         faces.push({
-          x, y, z, b, block: cell.block,
-          top: !(full && solid(x, y + 1, z)),
-          east: !(full && solid(x + 1, y, z)),
-          south: !(full && solid(x, y, z + 1)),
+          x, y, z, b, block: cell.block, facing: cell.facing,
+          top: !(full && covers(def, cell.block, x, y + 1, z)),
+          east: !(full && covers(def, cell.block, x + 1, y, z)),
+          south: !(full && covers(def, cell.block, x, y, z + 1)),
           depth: x + (b.x0 + b.x1) / 2 + y + (b.y0 + b.y1) / 2 + z + (b.z0 + b.z1) / 2,
         });
       }
       if (def.glow && !(solid(x + 1, y, z) && solid(x, y, z + 1) && solid(x, y + 1, z))) {
         let hidden = false;
-        for (let k = 1; k < 30 && !hidden; k++) hidden = solid(x + k, y + k, z + k);
+        for (let k = 1; k < 40 && !hidden; k++) hidden = solid(x + k, y + k, z + k);
         if (!hidden) glows.push(P(x + .5, y + .5, z + .5));
       }
     }
@@ -422,23 +575,23 @@
     for (const f of faces) {
       const { x, y, z, b } = f;
       const X0 = x + b.x0, X1 = x + b.x1, Y0 = y + b.y0, Y1 = y + b.y1, Z0 = z + b.z0, Z1 = z + b.z1;
-      const tk = side => b.tex ? (side === "top" ? b.tex.top : b.tex.side) : texKey(f.block, side);
-      if (f.east) face(texture(tk("side"), "east"), P(X1, Y1, Z1), P(X1, Y1, Z0), P(X1, Y0, Z1),
+      const tk = (side, dir) => b.tex ? (side === "top" ? b.tex.top : b.tex.side) : texKey(f.block, side, f.facing, dir);
+      if (f.east) face(texture(tk("side", "e"), "east"), P(X1, Y1, Z1), P(X1, Y1, Z0), P(X1, Y0, Z1),
         (1 - b.z1) * 16, (1 - b.y1) * 16, (b.z1 - b.z0) * 16, (b.y1 - b.y0) * 16);
-      if (f.south) face(texture(tk("side"), "south"), P(X0, Y1, Z1), P(X1, Y1, Z1), P(X0, Y0, Z1),
+      if (f.south) face(texture(tk("side", "s"), "south"), P(X0, Y1, Z1), P(X1, Y1, Z1), P(X0, Y0, Z1),
         b.x0 * 16, (1 - b.y1) * 16, (b.x1 - b.x0) * 16, (b.y1 - b.y0) * 16);
       if (f.top) face(texture(tk("top"), "top"), P(X0, Y1, Z0), P(X1, Y1, Z0), P(X0, Y1, Z1),
         b.x0 * 16, b.z0 * 16, (b.x1 - b.x0) * 16, (b.z1 - b.z0) * 16);
     }
 
-    // Warmes Licht um Leuchtstein und Laternen
+    // Warmes Licht um Leuchtstein, Laternen, Lava und Feuer
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (opts.glow !== false && glows.length) {
       ctx.globalCompositeOperation = "lighter";
       for (const g of glows) {
         const r = s * 1.8;
         const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, r);
-        grad.addColorStop(0, "rgba(255, 196, 92, .32)");
+        grad.addColorStop(0, "rgba(255, 196, 92, .3)");
         grad.addColorStop(1, "rgba(255, 196, 92, 0)");
         ctx.fillStyle = grad;
         ctx.fillRect(g.x - r, g.y - r, r * 2, r * 2);
@@ -449,15 +602,14 @@
 
   // Einzelner Block als Symbol (für Materialliste und Legende)
   const iconCache = new Map();
-  function icon(block, half) {
-    const id = block + ":" + (half || "");
+  function icon(cellIn) {
+    const cell = { block: cellIn.block, half: cellIn.half, hanging: cellIn.hanging, facing: BLOCKS[cellIn.block].tex.front ? "s" : "w" };
+    const id = [cell.block, cell.half, cell.hanging].join(":");
     if (iconCache.has(id)) return iconCache.get(id);
     const cv = document.createElement("canvas");
-    cv.style.width = cv.style.height = "48px";
+    cv.style.cssText = "position:absolute;left:-9999px;width:48px;height:48px";
     document.body.append(cv);
-    const cell = { block, facing: "w", half };
-    const one = { H: 1, cells: [[[cell]]], rotations: [[[[cell]]]] };
-    cv.width = cv.height = 96;
+    const one = { H: 1, rotations: [[[[cell]]]] };
     drawIso(cv, one, { pad: 4, glow: false });
     const url = cv.toDataURL();
     cv.remove();
@@ -469,15 +621,16 @@
   function drawPlan(canvas, model, y) {
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    const size = Math.round(Math.min(rect.width, rect.height) * dpr);
-    if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
+    const cw = Math.max(1, Math.round(rect.width * dpr)), ch = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== cw) canvas.width = cw;
+    if (canvas.height !== ch) canvas.height = ch;
     const ctx = canvas.getContext("2d");
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, size, size);
+    ctx.clearRect(0, 0, cw, ch);
     ctx.imageSmoothingEnabled = false;
     const { W, D, cells } = model;
-    const c = Math.floor(size / Math.max(W, D));
-    const offX = Math.floor((size - c * W) / 2), offZ = Math.floor((size - c * D) / 2);
+    const c = Math.floor(Math.min(cw / W, ch / D));
+    const offX = Math.floor((cw - c * W) / 2), offZ = Math.floor((ch - c * D) / 2);
     model.plan = { c, offX, offZ, dpr };
 
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
@@ -509,11 +662,30 @@
     }
   }
 
+  const INSET = { lantern: 4, bell: 3, pot: 4, chest: 1, anvil: 2, grindstone: 3 };
+
   function drawPlanCell(ctx, cell, px, pz, c, near) {
     const def = BLOCKS[cell.block];
     const top = texture(texKey(cell.block, "top"), "top");
     const side = texture(texKey(cell.block, "side"), "flat");
     const t = n => Math.round(c * n / 16);
+    const dashed = () => {
+      ctx.strokeStyle = "rgba(255, 255, 255, .6)";
+      ctx.setLineDash([Math.max(2, c / 8), Math.max(2, c / 8)]);
+      ctx.lineWidth = Math.max(1, c / 16);
+      ctx.strokeRect(px + c * .12, pz + c * .12, c * .76, c * .76);
+      ctx.setLineDash([]);
+    };
+    const arrow = (f, color) => {
+      const mx = px + c / 2, mz = pz + c / 2, a = c * .2;
+      const v = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[f];
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(mx + v[0] * a * 1.3, mz + v[1] * a * 1.3);
+      ctx.lineTo(mx - v[1] * a - v[0] * a * .4, mz + v[0] * a - v[1] * a * .4);
+      ctx.lineTo(mx + v[1] * a - v[0] * a * .4, mz - v[0] * a - v[1] * a * .4);
+      ctx.closePath(); ctx.fill();
+    };
     switch (def.shape) {
       case "stairs": {
         ctx.drawImage(top, px, pz, c, c);
@@ -525,27 +697,18 @@
           if (f === "s") ctx.fillRect(px, pz, c, c / 2);
           if (f === "e") ctx.fillRect(px, pz, c / 2, c);
           if (f === "w") ctx.fillRect(px + c / 2, pz, c / 2, c);
-        } else {
-          ctx.strokeStyle = "rgba(255, 255, 255, .55)";
-          ctx.setLineDash([Math.max(2, c / 8), Math.max(2, c / 8)]);
-          ctx.lineWidth = Math.max(1, c / 16);
-          ctx.strokeRect(px + c * .12, pz + c * .12, c * .76, c * .76);
-          ctx.setLineDash([]);
-        }
-        // Pfeil zur hohen Seite
-        const mx = px + c / 2, mz = pz + c / 2, a = c * .2;
-        const v = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[f];
-        ctx.fillStyle = "rgba(255, 255, 255, .85)";
-        ctx.beginPath();
-        ctx.moveTo(mx + v[0] * a * 1.3, mz + v[1] * a * 1.3);
-        ctx.lineTo(mx - v[1] * a - v[0] * a * .4, mz + v[0] * a - v[1] * a * .4);
-        ctx.lineTo(mx + v[1] * a - v[0] * a * .4, mz - v[0] * a - v[1] * a * .4);
-        ctx.closePath(); ctx.fill();
+        } else dashed();
+        arrow(f, "rgba(255, 255, 255, .85)");
         break;
       }
+      case "slab":
+        ctx.drawImage(top, px, pz, c, c);
+        if (cell.half === "top") dashed();
+        else { ctx.fillStyle = "rgba(0, 0, 0, .25)"; ctx.fillRect(px, pz, c, c); }
+        break;
       case "fence": {
         ctx.fillStyle = "#a4844e";
-        const link = n => n && (n.block === "oak_fence" || BLOCKS[n.block].solid);
+        const link = n => n && (FENCE_LINK.includes(n.block) || BLOCKS[n.block].solid);
         ctx.fillRect(px + t(6), pz + t(6), t(4), t(4));
         if (link(near(0, -1))) ctx.fillRect(px + t(7), pz, t(2), t(6));
         if (link(near(0, 1))) ctx.fillRect(px + t(7), pz + t(10), t(2), c - t(10));
@@ -555,8 +718,18 @@
         ctx.strokeRect(px + t(6) + .5, pz + t(6) + .5, t(4) - 1, t(4) - 1);
         break;
       }
+      case "gate": {
+        const link = n => n && (FENCE_LINK.includes(n.block) || BLOCKS[n.block].solid);
+        const alongX = link(near(-1, 0)) || link(near(1, 0));
+        ctx.fillStyle = "#a4844e";
+        if (alongX) ctx.fillRect(px, pz + t(6.5), c, t(3)); else ctx.fillRect(px + t(6.5), pz, t(3), c);
+        ctx.fillStyle = "#5e4728";
+        if (alongX) { ctx.fillRect(px, pz + t(6), t(2), t(4)); ctx.fillRect(px + c - t(2), pz + t(6), t(2), t(4)); }
+        else { ctx.fillRect(px + t(6), pz, t(4), t(2)); ctx.fillRect(px + t(6), pz + c - t(2), t(4), t(2)); }
+        break;
+      }
       case "pane": {
-        const link = n => n && (n.block === "glass_pane" || n.block === "oak_door" || BLOCKS[n.block].solid);
+        const link = n => n && (PANE_LINK.includes(n.block) || BLOCKS[n.block].solid);
         const n = link(near(0, -1)), s = link(near(0, 1)), w = link(near(-1, 0)), e = link(near(1, 0));
         ctx.fillStyle = "rgba(196, 228, 240, .85)";
         if (n || s || !(e || w)) ctx.fillRect(px + t(6.5), pz + (n ? 0 : t(6.5)), t(3), (s ? c : t(9.5)) - (n ? 0 : t(6.5)));
@@ -572,41 +745,61 @@
         break;
       }
       case "ladder": {
+        ctx.fillStyle = "rgba(156, 122, 69, .35)";
+        ctx.fillRect(px + t(1), pz + t(1), c - t(2), c - t(2));
         ctx.fillStyle = "#9c7a45";
         const f = cell.facing || "n";
         if (f === "n") ctx.fillRect(px + t(1), pz, c - t(2), t(3));
         if (f === "s") ctx.fillRect(px + t(1), pz + c - t(3), c - t(2), t(3));
         if (f === "w") ctx.fillRect(px, pz + t(1), t(3), c - t(2));
         if (f === "e") ctx.fillRect(px + c - t(3), pz + t(1), t(3), c - t(2));
-        ctx.fillStyle = "rgba(156, 122, 69, .35)";
-        ctx.fillRect(px + t(1), pz + t(1), c - t(2), c - t(2));
         break;
       }
       case "lantern":
-        ctx.drawImage(side, px + t(4), pz + t(4), t(8), t(8));
-        break;
       case "bell":
-        ctx.drawImage(top, px + t(3), pz + t(3), t(10), t(10));
-        break;
       case "pot":
-        ctx.drawImage(top, px + t(4), pz + t(4), t(8), t(8));
-        ctx.fillStyle = "#c8282a"; ctx.fillRect(px + t(6), pz + t(6), t(4), t(4));
+      case "chest":
+      case "anvil":
+      case "grindstone": {
+        const i = INSET[def.shape];
+        const img = def.shape === "lantern" ? side : top;
+        if (cell.hanging) {
+          ctx.strokeStyle = "rgba(255, 255, 255, .45)";
+          ctx.lineWidth = Math.max(1, c / 16);
+          ctx.strokeRect(px + t(2), pz + t(2), c - t(4), c - t(4));
+        }
+        ctx.drawImage(img, px + t(i), pz + t(i), c - t(i * 2), c - t(i * 2));
+        if (def.shape === "pot") { ctx.fillStyle = "#c8282a"; ctx.fillRect(px + t(6), pz + t(6), t(4), t(4)); }
+        if (def.tex.front && cell.facing) arrow(cell.facing, "rgba(255, 255, 255, .7)");
         break;
+      }
       default:
         ctx.drawImage(top, px, pz, c, c);
+        if (def.tex.front && cell.facing) arrow(cell.facing, "rgba(255, 255, 255, .7)");
+        if (def.shape === "lectern" && cell.facing) arrow(cell.facing, "rgba(60, 40, 20, .8)");
     }
   }
 
   // --- Texte und Zählungen ---------------------------------------------------------
+  function variantTag(cell) {
+    const def = BLOCKS[cell.block];
+    if (def.shape === "stairs" && cell.half === "top") return "verkehrt herum";
+    if (def.shape === "slab" && cell.half === "top") return "obere Hälfte";
+    if (cell.hanging) return "hängend";
+    return "";
+  }
   function variantName(cell) {
-    const name = BLOCKS[cell.block].name;
-    return cell.block === "oak_stairs" && cell.half === "top" ? name + " (verkehrt herum)" : name;
+    const tag = variantTag(cell);
+    return BLOCKS[cell.block].name + (tag ? ` (${tag})` : "");
   }
 
   function cellDetail(cell) {
     const def = BLOCKS[cell.block];
     if (def.shape === "stairs") return "hohe Stufe nach " + DIRS[cell.facing];
     if (def.shape === "ladder") return "hängt an der Wand im " + DIRS[cell.facing || "n"];
+    if (cell.hanging) return "hängt an der Decke";
+    if ((def.tex.front || def.shape === "lectern") && cell.facing) return "Vorderseite nach " + DIRS[cell.facing];
+    if (def.ground) return "vorhandener Boden";
     return "";
   }
 
@@ -614,21 +807,21 @@
     const map = new Map();
     for (const row of model.cells[y]) for (const cell of row) {
       if (!cell) continue;
-      const key = cell.block + ":" + (cell.block === "oak_stairs" ? cell.half || "" : "");
-      const e = map.get(key) || { block: cell.block, half: cell.block === "oak_stairs" ? cell.half : undefined, name: variantName(cell), n: 0 };
+      const key = cell.block + ":" + variantTag(cell);
+      const e = map.get(key) || { cell, name: variantName(cell), n: 0 };
       e.n++;
       map.set(key, e);
     }
     return [...map.values()].sort((a, b) => b.n - a.n);
   }
 
-  function materials(model) {
+  function materials(cells) {
     const map = new Map();
-    for (const layer of model.cells) for (const row of layer) for (const cell of row) {
-      if (cell) map.set(cell.block, (map.get(cell.block) || 0) + 1);
+    for (const layer of cells) for (const row of layer) for (const cell of row) {
+      if (cell && !BLOCKS[cell.block].ground) map.set(cell.block, (map.get(cell.block) || 0) + 1);
     }
-    return [...map.entries()].map(([block, cells]) => ({
-      block, n: Math.ceil(cells / (BLOCKS[block].perItem || 1)),
+    return [...map.entries()].map(([block, n]) => ({
+      block, n: Math.ceil(n / (BLOCKS[block].perItem || 1)),
     })).sort((a, b) => b.n - a.n);
   }
 
@@ -654,46 +847,45 @@
     if (text != null) n.textContent = text;
     return n;
   };
+  const link = id => `${DETAIL}?id=${encodeURIComponent(id)}`;
 
   const models = BUILDS.map(prepare);
 
-  function renderIndex(activeId) {
-    if (!indexEl) return;
-    indexEl.replaceChildren();
-    for (const m of models) {
-      const b = m.build;
-      const a = el("a", "mb-card");
-      a.href = "#" + b.id;
-      if (b.id === activeId) a.setAttribute("aria-current", "true");
-      const slot = el("span", "mb-card-slot");
-      const cv = el("canvas", "mb-card-art");
-      cv.setAttribute("aria-hidden", "true");
-      slot.append(cv);
-      const body = el("span", "mb-card-body");
-      body.append(el("span", "mb-card-title", b.title), el("span", "mb-card-meta", `${b.style} · ${m.W} × ${m.D} · ${m.H} Ebenen`));
-      a.append(slot, body);
-      indexEl.append(a);
-      requestAnimationFrame(() => drawIso(cv, m, { rotation: 0, pad: 6 }));
-    }
+  // Karte eines Bauwerks (Übersicht und „Weitere Bauwerke“)
+  function card(m, small) {
+    const b = m.build;
+    const a = el("a", small ? "mb-card mb-card-small" : "mb-card");
+    a.href = link(b.id);
+    const slot = el("span", "mb-card-slot");
+    const cv = el("canvas", "mb-card-art");
+    cv.setAttribute("aria-hidden", "true");
+    slot.append(cv);
+    const body = el("span", "mb-card-body");
+    body.append(el("span", "mb-card-title", b.title));
+    if (!small) body.append(el("span", "mb-card-text", b.tagline));
+    body.append(el("span", "mb-card-meta", `${m.W} × ${m.D} · ${m.H} Ebenen · ${de(m.total)} Blöcke · ${b.difficulty}`));
+    a.append(slot, body);
+    return { a, draw: () => drawIso(cv, m, { pad: small ? 6 : 14 }) };
+  }
+
+  function renderCards(container, list, small) {
+    const cards = list.map(m => card(m, small));
+    container.replaceChildren(...cards.map(c => c.a));
+    const drawAll = () => cards.forEach(c => c.draw());
+    requestAnimationFrame(drawAll);
+    new ResizeObserver(drawAll).observe(container);
   }
 
   function renderBuild(model) {
     const b = model.build;
     const state = { y: 0, rotation: 0, cut: true };
-    const mats = materials(model);
-    const total = mats.reduce((sum, m) => sum + m.n, 0);
 
     const win = el("article", "mb-window");
-    win.id = "bauwerk-" + b.id;
+    win.id = "bauwerk";
 
     // Kopf
-    const bar = el("div", "mb-window-bar");
-    bar.append(el("h2", "mb-window-title", b.title));
-    win.append(bar);
-
     const head = el("div", "mb-head");
     const intro = el("div", "mb-intro");
-    intro.append(el("p", "mb-tagline", b.tagline));
     for (const p of b.intro || []) intro.append(el("p", null, p));
     const stats = el("div", "mc-tooltip mb-stats");
     stats.append(el("p", "mc-tt-title", b.title));
@@ -704,7 +896,7 @@
     };
     line(`${model.W} × ${model.D}`, "Blöcke Grundfläche");
     line(String(model.H), "Ebenen hoch");
-    line(de(total), "Blöcke insgesamt");
+    line(de(model.total), "Blöcke zum Verbauen");
     line(b.difficulty, "Schwierigkeit");
     stats.append(lines, el("p", "mc-tt-lore", `${b.style} · ${b.time}`));
     head.append(intro, stats);
@@ -715,13 +907,15 @@
 
     const p3d = el("section", "mb-panel");
     const bar3d = el("div", "mb-panel-bar");
-    bar3d.append(el("h3", "mb-panel-title", "3D-Ansicht"));
+    bar3d.append(el("h2", "mb-panel-title", "3D-Ansicht"));
     const rotBox = el("div", "mb-actions");
     const rotL = el("button", "mc-btn mb-icon-btn", "↺"); rotL.type = "button"; rotL.setAttribute("aria-label", "Nach links drehen");
     const rotR = el("button", "mc-btn mb-icon-btn", "↻"); rotR.type = "button"; rotR.setAttribute("aria-label", "Nach rechts drehen");
     rotBox.append(rotL, rotR);
     bar3d.append(rotBox);
     const slot3d = el("div", "mb-slot mb-slot-3d");
+    const wide = model.W + model.D > model.H * 1.6;
+    if (wide) slot3d.classList.add("is-wide");
     const cv3d = el("canvas", "mb-canvas");
     cv3d.setAttribute("role", "img");
     cv3d.setAttribute("aria-label", `3D-Ansicht: ${b.title}`);
@@ -733,7 +927,7 @@
 
     const pPlan = el("section", "mb-panel");
     const barPlan = el("div", "mb-panel-bar");
-    const planTitle = el("h3", "mb-panel-title");
+    const planTitle = el("h2", "mb-panel-title");
     barPlan.append(planTitle);
     const stepBox = el("div", "mb-actions");
     const prev = el("button", "mc-btn mb-icon-btn", "▼"); prev.type = "button"; prev.setAttribute("aria-label", "Eine Ebene tiefer");
@@ -744,6 +938,7 @@
     range.type = "range"; range.min = 1; range.max = model.H; range.value = 1;
     range.setAttribute("aria-label", "Ebene wählen");
     const slotPlan = el("div", "mb-slot mb-slot-plan");
+    slotPlan.style.aspectRatio = `${Math.min(model.W / model.D, 2.6)}`;
     const cvPlan = el("canvas", "mb-canvas");
     cvPlan.setAttribute("role", "img");
     const north = el("span", "mb-north", "N");
@@ -756,11 +951,12 @@
     pPlan.append(barPlan, range, slotPlan, stepNow, legend);
 
     views.append(p3d, pPlan);
+    if (wide) views.classList.add("is-wide");
     win.append(views);
 
     // Bauschritte
     const stepsSec = el("section", "mb-section");
-    stepsSec.append(el("h3", "mb-section-title", "Bauschritte"));
+    stepsSec.append(el("h2", "mb-section-title", "Bauschritte"));
     const ol = el("ol", "mb-steps");
     const stepButtons = [];
     (b.steps || []).forEach((st, i) => {
@@ -770,7 +966,7 @@
       const lbl = st.from === st.to ? `Ebene ${st.from}` : `Ebenen ${st.from}–${st.to}`;
       btn.append(el("span", "mb-step-num", String(i + 1)), el("span", "mb-step-head", st.title), el("span", "mb-step-layers", lbl));
       btn.addEventListener("click", () => {
-        setLayer(st.from - 1);
+        setLayer(st.from - 1, st);
         pPlan.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       li.append(btn, el("p", "mb-step-text", st.text));
@@ -781,13 +977,13 @@
 
     // Material
     const matSec = el("section", "mb-section");
-    matSec.append(el("h3", "mb-section-title", "Materialliste"));
+    matSec.append(el("h2", "mb-section-title", "Materialliste"));
     const inv = el("ul", "mb-inv");
-    for (const m of mats) {
+    for (const m of model.mats) {
       const def = BLOCKS[m.block];
       const li = el("li", "mb-item");
       const s = el("span", "mb-slot-item");
-      const img = el("img"); img.src = icon(m.block); img.alt = "";
+      const img = el("img"); img.src = icon({ block: m.block }); img.alt = "";
       img.width = img.height = 40;
       s.append(img, el("span", "mb-count", String(m.n)));
       const txt = el("span", "mb-item-text");
@@ -801,14 +997,15 @@
 
     // Tipps
     const tipSec = el("section", "mb-section");
-    tipSec.append(el("h3", "mb-section-title", "Tipps"));
+    tipSec.append(el("h2", "mb-section-title", "Tipps"));
     const ul = el("ul", "mb-tips");
     for (const t of b.tips || []) ul.append(el("li", null, t));
     tipSec.append(ul);
 
     const lower = el("div", "mb-lower");
-    lower.append(stepsSec, el("div", "mb-side"));
-    lower.lastChild.append(matSec, tipSec);
+    const side = el("div", "mb-side");
+    side.append(matSec, tipSec);
+    lower.append(stepsSec, side);
     win.append(lower);
 
     buildEl.replaceChildren(win);
@@ -817,10 +1014,7 @@
     function draw3d() {
       drawIso(cv3d, model, { rotation: state.rotation, maxY: state.cut ? state.y : null });
     }
-    function drawLayer() {
-      drawPlan(cvPlan, model, state.y);
-    }
-    function setLayer(y) {
+    function setLayer(y, step) {
       state.y = Math.max(0, Math.min(model.H - 1, y));
       range.value = state.y + 1;
       planTitle.textContent = "";
@@ -828,18 +1022,19 @@
       cvPlan.setAttribute("aria-label", `Bauplan von oben, Ebene ${state.y + 1}`);
       prev.disabled = state.y === 0;
       next.disabled = state.y === model.H - 1;
-      const st = (b.steps || []).find(s => state.y + 1 >= s.from && state.y + 1 <= s.to);
-      stepNow.textContent = st ? st.title : "";
-      stepButtons.forEach(({ btn, st: s }) => btn.classList.toggle("is-active", s === st));
+      const inStep = s => state.y + 1 >= s.from && state.y + 1 <= s.to;
+      const current = step && inStep(step) ? step : (b.steps || []).find(inStep);
+      stepNow.textContent = (b.steps || []).filter(inStep).map(s => s.title).join(" · ");
+      stepButtons.forEach(({ btn, st }) => btn.classList.toggle("is-active", st === current));
       legend.replaceChildren();
       for (const e of countLayer(model, state.y)) {
         const li = el("li", "mb-legend-item");
-        const img = el("img"); img.src = icon(e.block, e.half); img.alt = ""; img.width = img.height = 28;
+        const img = el("img"); img.src = icon(e.cell); img.alt = ""; img.width = img.height = 28;
         li.append(img, el("span", "mb-legend-name", e.name), el("span", "mb-legend-n", "× " + e.n));
         legend.append(li);
       }
       tip.hidden = true;
-      drawLayer();
+      drawPlan(cvPlan, model, state.y);
       draw3d();
     }
 
@@ -877,20 +1072,41 @@
     cvPlan.addEventListener("pointerdown", hover);
     cvPlan.addEventListener("pointerleave", () => { tip.hidden = true; });
 
-    const ro = new ResizeObserver(() => { drawLayer(); draw3d(); });
+    const ro = new ResizeObserver(() => { drawPlan(cvPlan, model, state.y); draw3d(); });
     ro.observe(slot3d); ro.observe(slotPlan);
     setLayer(0);
   }
 
-  function show() {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const model = models.find(m => m.build.id === id) || models[0];
-    renderIndex(model.build.id);
-    renderBuild(model);
+  // --- Übersicht ---
+  if (overviewEl) {
+    // Alte Links wie minecraft-bauwerke.html#dorf-leuchtturm weiterleiten
+    const old = decodeURIComponent(location.hash.slice(1));
+    if (models.some(m => m.build.id === old)) { location.replace(link(old)); return; }
+    renderCards(overviewEl, models, false);
   }
-  window.addEventListener("hashchange", () => {
-    show();
-    document.getElementById("mb-build").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  show();
+
+  // --- Einzelseite ---
+  if (buildEl) {
+    const id = new URLSearchParams(location.search).get("id");
+    const model = models.find(m => m.build.id === id);
+    const titleEl = document.getElementById("mb-title");
+    const ledeEl = document.getElementById("mb-lede");
+    if (!model) {
+      titleEl.textContent = "Bauwerk nicht gefunden";
+      ledeEl.textContent = "Dieses Bauwerk gibt es nicht (mehr). In der Übersicht findest du alle Bauanleitungen.";
+      buildEl.replaceChildren();
+      return;
+    }
+    const b = model.build;
+    titleEl.textContent = b.title;
+    ledeEl.textContent = b.tagline;
+    document.title = `${b.title}: Minecraft Bauwerk Ideen — Justin Priem`;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.content = `Minecraft-Bauanleitung ${b.title}: ${b.tagline}`;
+    const canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.href = `https://justin-priem.de/${link(b.id)}`;
+    renderBuild(model);
+    const more = document.getElementById("mb-more");
+    if (more) renderCards(more, models.filter(m => m !== model), true);
+  }
 })();
