@@ -283,6 +283,64 @@
 
 .mb-noscript { color: var(--text); }
 
+/* --- Ideenkiste --------------------------------------------------------------- */
+.mb-ideas-wrap { margin-top: 3.5rem; }
+.mb-ideas-lede {
+  margin: -.4rem 0 1rem;
+  max-width: 40rem;
+  color: #E0E0E0;
+  text-shadow: .12em .12em 0 var(--text-shadow);
+}
+.mb-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
+.mb-filter { min-height: 2.3rem; font-size: .95rem; }
+.mb-filter[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gui-light);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .4);
+}
+.mb-ideas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+.mb-idea {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  padding: .9rem 1rem 1rem;
+  background: var(--gui);
+  border: 3px solid var(--outline);
+  box-shadow: inset 3px 3px 0 var(--gui-light), inset -3px -3px 0 var(--gui-dark);
+  color: var(--gui-text);
+}
+.mb-idea[hidden] { display: none; }
+.mb-idea-head { display: flex; align-items: center; gap: .8rem; }
+.mb-idea-titles { min-width: 0; }
+.mb-idea-title { margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.15; color: #2E2E2E; }
+.mb-idea-meta { margin: .15rem 0 0; font-size: .9rem; color: #5A5A5A; }
+.mb-idea-text { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+.mb-idea-mats { display: flex; flex-wrap: wrap; gap: .3rem; }
+.mb-idea-mats li {
+  padding: .05rem .45rem;
+  font-size: .85rem;
+  background: #8B8B8B;
+  border: 2px solid;
+  border-color: var(--slot-dark) var(--gui-light) var(--gui-light) var(--slot-dark);
+  color: var(--text);
+  text-shadow: .12em .12em 0 var(--text-shadow);
+}
+.mb-idea-tip {
+  margin: auto 0 0;
+  padding: .5rem .7rem;
+  font-size: .95rem;
+  line-height: 1.4;
+  background: var(--tooltip);
+  border: 2px solid;
+  border-image: linear-gradient(180deg, var(--tooltip-edge-top), var(--tooltip-edge-bottom)) 1;
+  color: var(--lore);
+}
+.mb-idea-tip::before { content: "Tipp: "; color: var(--gold); }
+
 @media (max-width: 900px) {
   .mb-head, .mb-views, .mb-lower { grid-template-columns: minmax(0, 1fr); }
   .mb-slot-3d { height: clamp(380px, 70vh, 560px); }
@@ -291,4 +349,5 @@
   .mb-window { padding: .5rem .7rem 1rem; }
   .mb-step-text { margin-left: 0; }
   .mb-inv { grid-template-columns: minmax(0, 1fr); }
+  .mb-ideas { grid-template-columns: minmax(0, 1fr); }
 }

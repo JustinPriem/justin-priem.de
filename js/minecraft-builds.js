@@ -1083,6 +1083,47 @@
     const old = decodeURIComponent(location.hash.slice(1));
     if (models.some(m => m.build.id === old)) { location.replace(link(old)); return; }
     renderCards(overviewEl, models, false);
+    renderIdeas(document.getElementById("mb-ideas"), document.getElementById("mb-idea-filter"));
+  }
+
+  // Ideenkiste: Ideen ohne Bauplan, filterbar nach Kategorie
+  function renderIdeas(container, filterEl) {
+    const ideas = window.MC_IDEAS || [];
+    if (!container || !ideas.length) return;
+    const cards = ideas.map(idea => {
+      const li = el("li", "mb-idea");
+      li.dataset.category = idea.category;
+      const head = el("div", "mb-idea-head");
+      const slot = el("span", "mb-slot-item mb-idea-icon");
+      if (BLOCKS[idea.icon]) {
+        const img = el("img"); img.src = icon({ block: idea.icon }); img.alt = ""; img.width = img.height = 40;
+        slot.append(img);
+      }
+      const titles = el("div", "mb-idea-titles");
+      titles.append(el("h3", "mb-idea-title", idea.title), el("p", "mb-idea-meta", `${idea.category} · ${idea.size} · ${idea.difficulty}`));
+      head.append(slot, titles);
+      const mats = el("ul", "mb-idea-mats");
+      mats.setAttribute("aria-label", "Material");
+      for (const m of idea.materials || []) mats.append(el("li", null, m));
+      li.append(head, el("p", "mb-idea-text", idea.text), mats);
+      if (idea.tip) li.append(el("p", "mb-idea-tip", idea.tip));
+      return li;
+    });
+    container.replaceChildren(...cards);
+
+    if (!filterEl) return;
+    const cats = ["Alle", ...new Set(ideas.map(i => i.category))];
+    const buttons = cats.map(cat => {
+      const btn = el("button", "mc-btn mb-filter", cat);
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", String(cat === "Alle"));
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        cards.forEach(c => { c.hidden = cat !== "Alle" && c.dataset.category !== cat; });
+      });
+      return btn;
+    });
+    filterEl.replaceChildren(...buttons);
   }
 
   // --- Einzelseite ---

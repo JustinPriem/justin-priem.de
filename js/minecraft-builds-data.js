@@ -16,7 +16,7 @@
  * Grasblöcke und Trampelpfad gelten als vorhandener Boden und
  * zählen nicht zur Materialliste.
  *
- * Wird mit einem Python-Skript erzeugt, kann aber auch von Hand
+ * Wird mit tools/minecraft-builds/gen_builds.py erzeugt, kann aber auch von Hand
  * bearbeitet werden.
  */
 window.MC_BUILDS = [

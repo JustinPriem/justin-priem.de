@@ -5,14 +5,14 @@
 <script>(function(l){if(/^https?:$/.test(l.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(l.hostname)&&/\.html$/.test(l.pathname))history.replaceState(null,"",l.pathname.replace(/(^|\/)index\.html$/,"$1").replace(/\.html$/,"")+l.search+l.hash)})(location)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minecraft Bauwerk Ideen — Justin Priem</title>
-<meta name="description" content="Minecraft-Bauanleitungen im Stil der Dörfer zum Nachbauen: Leuchtturm, Schweinestall, Dorfbeleuchtung, Schmiede und Rathaus, jeweils Ebene für Ebene mit 3D-Ansicht und Materialliste.">
+<meta name="description" content="Minecraft-Bauanleitungen im Stil der Dörfer zum Nachbauen: Leuchtturm, Schweinestall, Dorfbeleuchtung, Schmiede und Rathaus, jeweils Ebene für Ebene mit 3D-Ansicht und Materialliste. Dazu eine Ideenkiste mit 20 weiteren Bauideen.">
 <link rel="canonical" href="https://justin-priem.de/minecraft-bauwerke">
 <!-- Link-Vorschau (WhatsApp, Discord …), Bilder: tools/make-og-images.py -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="justin-priem.de">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="Minecraft Bauwerk Ideen — Justin Priem">
-<meta property="og:description" content="Minecraft-Bauanleitungen im Stil der Dörfer zum Nachbauen: Leuchtturm, Schweinestall, Dorfbeleuchtung, Schmiede und Rathaus, jeweils Ebene für Ebene mit 3D-Ansicht und Materialliste.">
+<meta property="og:description" content="Minecraft-Bauanleitungen im Stil der Dörfer zum Nachbauen: Leuchtturm, Schweinestall, Dorfbeleuchtung, Schmiede und Rathaus, jeweils Ebene für Ebene mit 3D-Ansicht und Materialliste. Dazu eine Ideenkiste mit 20 weiteren Bauideen.">
 <meta property="og:url" content="https://justin-priem.de/minecraft-bauwerke">
 <meta property="og:image" content="https://justin-priem.de/assets/og/bauwerke.jpg">
 <meta property="og:image:width" content="1200">
@@ -28,7 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/minecraft.css?v=20261222b">
-<link rel="stylesheet" href="css/minecraft-builds.css?v=20261222b">
+<link rel="stylesheet" href="css/minecraft-builds.css?v=20261223a">
 </head>
 <body>
 
@@ -52,6 +52,13 @@
         <noscript><p class="mb-noscript">Für die Baupläne wird JavaScript benötigt.</p></noscript>
       </div>
     </section>
+
+    <section class="mb-ideas-wrap" aria-labelledby="mb-ideas-title">
+      <h2 class="mb-more-title" id="mb-ideas-title">Ideenkiste</h2>
+      <p class="mb-ideas-lede">Noch ohne Bauplan: Ideen und Inspirationen für das Dorf. Daraus können später fertige Anleitungen werden.</p>
+      <div class="mb-filters" id="mb-idea-filter" role="group" aria-label="Nach Kategorie filtern"></div>
+      <ul class="mb-ideas" id="mb-ideas"></ul>
+    </section>
   </div>
 </main>
 
@@ -59,6 +66,7 @@
 
 <script src="js/socials.js"></script>
 <script src="js/minecraft-builds-data.js?v=20261222b"></script>
-<script src="js/minecraft-builds.js?v=20261222b"></script>
+<script src="js/minecraft-ideas-data.js?v=20261223a"></script>
+<script src="js/minecraft-builds.js?v=20261223a"></script>
 </body>
 </html>

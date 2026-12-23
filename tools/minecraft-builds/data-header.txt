@@ -1,0 +1,21 @@
+/**
+ * MINECRAFT BAUWERK-IDEEN
+ * -----------------------------------------------------------
+ * Jedes Bauwerk ist eine Liste von Ebenen (unterste zuerst).
+ * Jede Ebene ist ein Raster aus Zeichen:
+ *   Zeile 1 = Norden, letzte Zeile = Süden
+ *   Spalte 1 = Westen, letzte Spalte = Osten
+ *   "." = Luft
+ * Was ein Zeichen bedeutet, steht in "palette". Die Blöcke selbst
+ * (Name, Form, Aussehen) sind in js/minecraft-builds.js definiert.
+ *
+ * Treppen: facing = Seite, auf der die hohe Stufe sitzt.
+ *          half: "top" = verkehrt herum gesetzt.
+ * Öfen, Truhen, Lesepult: facing = Seite, in die die Vorderseite zeigt.
+ * Laternen und Glocken mit hanging: true hängen an der Decke.
+ * Grasblöcke und Trampelpfad gelten als vorhandener Boden und
+ * zählen nicht zur Materialliste.
+ *
+ * Wird mit tools/minecraft-builds/gen_builds.py erzeugt, kann aber auch von Hand
+ * bearbeitet werden.
+ */

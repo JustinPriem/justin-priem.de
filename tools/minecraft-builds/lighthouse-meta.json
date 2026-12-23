@@ -1,0 +1,69 @@
+{
+ "id": "dorf-leuchtturm",
+ "title": "Dorf-Leuchtturm",
+ "tagline": "Ein Leuchtturm, wie ihn Dorfbewohner bauen würden: Bruchstein, Eiche und eine Laterne, die nachts übers Wasser leuchtet.",
+ "style": "Ebenen-Dorf",
+ "difficulty": "Mittel",
+ "time": "ca. 1–2 Stunden",
+ "intro": [
+  "Die Häuser in den Ebenen-Dörfern haben einen Sockel aus Bruchstein, Wände aus Eichenholzbrettern, Eckpfosten aus Eichenstämmen und Dächer aus Eichenholztreppen. Dieser Leuchtturm übernimmt genau diese Bauweise, nur deutlich höher und mit mehr Details.",
+  "Unten steht ein kleines Wärterhaus mit Kartentisch, darüber ein runder Turmschaft mit Streifen aus Brettern und Bruchstein und Fenstern, die sich nach oben schrauben. Oben trägt ein Kranz aus verkehrten Treppen die Galerie mit Zaungeländer und Laternen, in der Mitte leuchtet der Laternenraum."
+ ],
+ "steps": [
+  {
+   "from": 1,
+   "to": 1,
+   "title": "Fundament",
+   "text": "Eine runde Plattform aus Bruchstein, 13 Blöcke breit. Ein paar bemooste Steine machen sie älter. Vor dem Eingang im Süden liegen zwei Blöcke Trampelpfad (Schaufel auf Erde)."
+  },
+  {
+   "from": 2,
+   "to": 6,
+   "title": "Wärterhaus",
+   "text": "Ein Ring mit 9 Blöcken Durchmesser. Die unteren zwei Lagen sind Bruchstein, darüber Eichenholzbretter. In die vier schrägen Ecken kommen Eichenstämme. Tür im Süden, Fenster im Osten und Westen. Innen steht im Norden ein Stamm, an den die Leiter kommt, dazu Kartentisch, Fässer und ein Strohballen. Draußen: Laternen neben der Tür, eine Glocke, Strohballen, Fässer, Komposter und Blumentöpfe."
+  },
+  {
+   "from": 7,
+   "to": 7,
+   "title": "Balkenkranz und Vordach",
+   "text": "Ein Ring aus Eichenstämmen schließt das Wärterhaus ab, innen wird der Boden mit Brettern gefüllt, nur das Loch für die Leiter bleibt frei. Außen herum läuft ein Vordach aus Treppen, die hohe Seite zeigt zum Turm."
+  },
+  {
+   "from": 8,
+   "to": 20,
+   "title": "Turmschaft",
+   "text": "Der Turm wird schmaler: ein Ring mit 7 Blöcken Durchmesser, Eichenstämme in den vier schrägen Ecken. Die Wand wechselt in Bändern: drei Lagen Bretter, eine Lage Stämme, drei Lagen Bruchstein, wieder eine Lage Stämme und so weiter. Das gibt die typischen Leuchtturm-Streifen, nur in Dorf-Farben. Die Fenster schrauben sich nach oben: Ebenen 9–10 im Osten, 13–14 im Süden, 17–18 im Westen. Die Leiter läuft innen an der Nordwand weiter."
+  },
+  {
+   "from": 21,
+   "to": 22,
+   "title": "Konsolen",
+   "text": "Verkehrt herum gesetzte Treppen tragen die Galerie. Sie werden in zwei Stufen nach außen gebaut. Treppen setzt du verkehrt herum, indem du auf die obere Hälfte eines Blocks zielst."
+  },
+  {
+   "from": 23,
+   "to": 23,
+   "title": "Galerieboden",
+   "text": "Eine volle Scheibe aus Eichenholzbrettern mit 13 Blöcken Durchmesser. Die Stämme aus dem Turmschaft laufen in den Ecken durch. Die Leiter endet bündig im Boden, so steigst du direkt in den Laternenraum."
+  },
+  {
+   "from": 24,
+   "to": 26,
+   "title": "Laternenraum und Geländer",
+   "text": "Außen läuft ein Zaun als Geländer, auf acht Pfosten stehen Laternen. Innen entsteht der Laternenraum: Glasscheiben zwischen Eckstämmen, drei Blöcke hoch, mit einer Tür im Süden zur Galerie. In der Mitte eine Säule aus drei Leuchtsteinen."
+  },
+  {
+   "from": 27,
+   "to": 32,
+   "title": "Dach",
+   "text": "Vier Ringe aus Eichenholztreppen, jeder eine Stufe kleiner, die hohe Seite immer zur Mitte. Die Ecktreppen formen sich von selbst. Auf die Spitze kommen ein Zaun und eine Laterne."
+  }
+ ],
+ "tips": [
+  "Ein Dorfbewohner ohne Beruf, der den Kartentisch findet, wird Kartograf. Das passt gut zu einem Leuchtturmwärter.",
+  "Steht der Leuchtturm an einer Küste, kannst du den Leuchtstein durch Seelaternen ersetzen. Die leuchten genauso hell und sehen nach Meer aus.",
+  "Statt Eiche geht auch Fichte. Dann passt der Leuchtturm zu einem Taiga-Dorf.",
+  "Für den klassischen rot-weißen Look ersetzt du die Bänder im Turmschaft durch weiße und rote Terrakotta.",
+  "Wenn du im Überlebensmodus baust, setz zuerst ein Gerüst und reiß es am Ende wieder ab."
+ ]
+}
