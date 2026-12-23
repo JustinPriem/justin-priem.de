@@ -13,8 +13,12 @@
  *          half: "top" = verkehrt herum gesetzt.
  * Öfen, Truhen, Lesepult: facing = Seite, in die die Vorderseite zeigt.
  * Laternen und Glocken mit hanging: true hängen an der Decke.
- * Grasblöcke und Trampelpfad gelten als vorhandener Boden und
- * zählen nicht zur Materialliste.
+ * Betten: facing = Richtung des Kopfendes, part = "head" oder "foot".
+ * Schilder: facing = Seite, in die die Schrift zeigt.
+ * Schienen: facing "n" läuft Nord-Süd, "e" läuft Ost-West.
+ * Gras, Erde, Stein, Ackerboden, Trampelpfad und Laub gelten als
+ * vorhandener Boden und zählen nicht zur Materialliste.
+ * category ordnet das Bauwerk einem Filter auf der Übersicht zu.
  *
  * Wird mit tools/minecraft-builds/gen_builds.py erzeugt, kann aber auch von Hand
  * bearbeitet werden.

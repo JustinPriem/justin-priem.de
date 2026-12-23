@@ -299,7 +299,226 @@
       c.fillStyle = "#8e2a20"; c.fillRect(7, 3, 2, 10);
     },
     carpet(c, r) { noise(c, r, ["#a12722", "#b02e28", "#962320"]); },
+    woolWhite(c, r) { wool(c, r, ["#e9ecec", "#dfe3e3", "#f3f5f5", "#d6dada"], "#c4c9c9"); },
+    woolRed(c, r) { wool(c, r, ["#a12722", "#b02e28", "#962320", "#8c1f1c"], "#771a17"); },
+    woolYellow(c, r) { wool(c, r, ["#f8c527", "#f0b81c", "#fdd43a", "#e5a913"], "#c8900f"); },
+    woolBlue(c, r) { wool(c, r, ["#35399d", "#3c44aa", "#2e3290", "#424ab5"], "#262a7a"); },
+    stoneBricks(c, r) {
+      noise(c, r, ["#7a7a7a", "#858585", "#717171", "#7f7f7f"]);
+      c.fillStyle = "#5a5a5a";
+      c.fillRect(0, 7, 16, 1); c.fillRect(0, 15, 16, 1);
+      c.fillRect(7, 0, 1, 7); c.fillRect(15, 0, 1, 7); c.fillRect(3, 8, 1, 7); c.fillRect(11, 8, 1, 7);
+      c.fillStyle = "#9a9a9a"; c.fillRect(0, 0, 7, 1); c.fillRect(8, 0, 7, 1); c.fillRect(0, 8, 3, 1); c.fillRect(4, 8, 7, 1);
+    },
+    stone(c, r) { noise(c, r, ["#7d7d7d", "#747474", "#868686", "#6e6e6e", "#828282"]); },
+    gravel(c, r) { noise(c, r, ["#837f7e", "#6d6a69", "#9a9493", "#5c5958", "#a8a2a0", "#7a6f68"]); },
+    leaves(c, r) {
+      noise(c, r, ["#3f7a24", "#4a8a2b", "#356b1e", "#2c5a18", "#57962f"]);
+      c.fillStyle = "#1f4012";
+      for (let k = 0; k < 14; k++) c.fillRect(Math.floor(r() * 16), Math.floor(r() * 16), 1, 1);
+    },
+    farmTop(c, r) {
+      noise(c, r, ["#4a3018", "#55381d", "#3f2914", "#5c3d20"]);
+      c.fillStyle = "#2f1f0e";
+      for (let y = 1; y < 16; y += 4) c.fillRect(0, y, 16, 1);
+    },
+    wheat(c, r) {
+      for (const x of [1, 4, 7, 10, 13]) {
+        const h = 2 + Math.floor(r() * 3);
+        c.fillStyle = "#8fa43a"; c.fillRect(x, h + 4, 1, 12 - h);
+        c.fillStyle = "#6f8a2a"; c.fillRect(x + 1, h + 7, 1, 9 - h);
+        c.fillStyle = pick(r, ["#d6b23c", "#c9a230", "#e2c25a"]); c.fillRect(x, h, 2, 5);
+        c.fillStyle = "#a8832a"; c.fillRect(x + 1, h + 1, 1, 1); c.fillRect(x, h + 3, 1, 1);
+      }
+    },
+    carrots(c, r) {
+      crop(c, r, ["#4f9a2e", "#3f8226", "#5fae38"]);
+      c.fillStyle = "#e3812a";
+      for (const x of [2, 7, 12]) c.fillRect(x, 13, 2, 3);
+    },
+    potatoes(c, r) {
+      crop(c, r, ["#4f9a2e", "#3f8226", "#5fae38", "#356f1f"]);
+      c.fillStyle = "#c9a35a";
+      for (const x of [3, 10]) c.fillRect(x, 14, 3, 2);
+    },
+    beetroots(c, r) {
+      crop(c, r, ["#4f9a2e", "#3f8226", "#5fae38"]);
+      c.fillStyle = "#9c2a35";
+      for (const x of [2, 6, 10, 13]) c.fillRect(x, 9, 1, 7);
+      c.fillStyle = "#7a1f2a"; c.fillRect(5, 14, 4, 2);
+    },
+    cane(c, r) {
+      for (const x of [2, 7, 12]) {
+        for (let y = 0; y < 16; y++) {
+          c.fillStyle = y % 5 === 0 ? "#6f9a3a" : pick(r, ["#99c45a", "#8ab84c", "#a6cf66"]);
+          c.fillRect(x, y, 2, 1);
+        }
+        c.fillStyle = "#5f8a30"; c.fillRect(x + 2, 3 + (x % 4), 2, 1);
+      }
+    },
+    flowerRed(c, r) { bloom(c, r, ["#c8282a", "#e0393a", "#a81e20"], "#1e1e1e"); },
+    flowerYellow(c, r) { bloom(c, r, ["#f5d32a", "#ffe24a", "#e0b81a"], "#c98d10"); },
+    flowerBlue(c, r) { bloom(c, r, ["#4a6fd8", "#5f85ea", "#3a5bc0"], "#2a3f90"); },
+    flowerPurple(c, r) { bloom(c, r, ["#b05ad0", "#c47ae0", "#9446b8"], "#7a2f9a"); },
+    lily(c, r) {
+      c.fillStyle = "#2f6e1c";
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const d = Math.hypot(x - 7.5, y - 7.5);
+        if (d > 7.2 || (x > 7 && x < 10 && y < 8)) continue;
+        c.fillStyle = pick(r, ["#2f6e1c", "#3a8024", "#285f17"]); c.fillRect(x, y, 1, 1);
+      }
+    },
+    pumpkinSide(c, r) {
+      noise(c, r, ["#d9861c", "#e3922a", "#c97614"]);
+      c.fillStyle = "#b0650f";
+      for (const x of [0, 5, 10, 15]) c.fillRect(x, 0, 1, 16);
+    },
+    pumpkinTop(c, r) {
+      noise(c, r, ["#d9861c", "#e3922a", "#c97614"]);
+      c.fillStyle = "#b0650f"; frame(c, "#b0650f");
+      c.fillStyle = "#5a7a2a"; c.fillRect(6, 6, 4, 4);
+    },
+    pumpkinFace(c, r) {
+      PAINT.pumpkinSide(c, r);
+      c.fillStyle = "#3a2008";
+      c.fillRect(3, 4, 3, 3); c.fillRect(10, 4, 3, 3);
+      c.fillRect(3, 10, 10, 2); c.fillRect(5, 12, 2, 1); c.fillRect(9, 12, 2, 1);
+    },
+    melonSide(c, r) {
+      noise(c, r, ["#8ab23a", "#7aa22e", "#96be44"]);
+      c.fillStyle = "#4f7a1e";
+      for (const x of [1, 5, 9, 13]) c.fillRect(x, 0, 2, 16);
+    },
+    melonTop(c, r) { PAINT.melonSide(c, r); c.fillStyle = "#5a7a2a"; c.fillRect(7, 7, 2, 2); },
+    hiveSide(c, r) {
+      noise(c, r, ["#b88a4a", "#c49553", "#a97c40"]);
+      c.fillStyle = "#8a6430"; c.fillRect(0, 0, 16, 2); c.fillRect(0, 14, 16, 2);
+      c.fillStyle = "#e0a828"; c.fillRect(0, 6, 16, 1);
+    },
+    hiveTop(c, r) {
+      PAINT.planks(c, r);
+      frame(c, "#8a6430", 2);
+    },
+    hiveFront(c, r) {
+      PAINT.hiveSide(c, r);
+      c.fillStyle = "#2a1a08"; c.fillRect(5, 8, 6, 3);
+      c.fillStyle = "#f0b830"; c.fillRect(4, 2, 8, 3); c.fillRect(6, 5, 1, 2); c.fillRect(9, 5, 1, 3);
+    },
+    loomTop(c, r) {
+      PAINT.planks(c, r);
+      c.fillStyle = "#e8e0d0";
+      for (let x = 3; x < 13; x += 2) c.fillRect(x, 1, 1, 14);
+      c.fillStyle = "#6b5132"; c.fillRect(0, 0, 16, 2); c.fillRect(0, 14, 16, 2);
+    },
+    loomSide(c, r) {
+      PAINT.planks(c, r);
+      c.fillStyle = "#6b5132"; c.fillRect(1, 0, 2, 16); c.fillRect(13, 0, 2, 16);
+      c.fillStyle = "#e8e0d0"; c.fillRect(3, 3, 10, 2);
+      c.fillStyle = "#b02e28"; c.fillRect(3, 8, 10, 3);
+    },
+    smokerSide(c, r) {
+      PAINT.logSide(c, r);
+      c.fillStyle = "#4b4b52"; c.fillRect(0, 0, 16, 3); c.fillRect(0, 13, 16, 3);
+    },
+    smokerTop(c, r) { noise(c, r, ["#4b4b52", "#55555c", "#3f3f46"]); c.fillStyle = "#2a2a2e"; c.fillRect(3, 3, 10, 10); },
+    smokerFront(c, r) {
+      PAINT.smokerSide(c, r);
+      c.fillStyle = "#1e1e1e"; c.fillRect(3, 6, 10, 6);
+      c.fillStyle = "#4b4b52"; for (let x = 4; x < 13; x += 2) c.fillRect(x, 6, 1, 6);
+      c.fillStyle = "#d06a1a"; c.fillRect(4, 10, 8, 2);
+    },
+    brewBase(c, r) { noise(c, r, ["#6f6f6f", "#7b7b7b", "#5f5f5f"]); },
+    blazeRod(c, r) { noise(c, r, ["#f0b830", "#e09a1a", "#ffd25a"]); },
+    enchantTop(c, r) {
+      noise(c, r, ["#2a1838", "#1f1229", "#33203f"]);
+      c.fillStyle = "#4fd0d8"; c.fillRect(0, 0, 3, 3); c.fillRect(13, 0, 3, 3); c.fillRect(0, 13, 3, 3); c.fillRect(13, 13, 3, 3);
+      c.fillStyle = "#a12722"; c.fillRect(4, 4, 8, 8);
+      c.fillStyle = "#e6dcc0"; c.fillRect(5, 5, 6, 6);
+    },
+    enchantSide(c, r) {
+      noise(c, r, ["#2a1838", "#1f1229", "#33203f"]);
+      c.fillStyle = "#a12722"; c.fillRect(0, 0, 16, 4);
+      c.fillStyle = "#d6b23c"; c.fillRect(0, 4, 16, 1);
+      c.fillStyle = "#4fd0d8"; c.fillRect(2, 9, 2, 2); c.fillRect(12, 9, 2, 2);
+    },
+    bedFoot(c, r) { noise(c, r, ["#a12722", "#b02e28", "#962320"]); frame(c, "#771a17"); },
+    bedHeadN(c, r) { bedHead(c, r, "n"); },
+    bedHeadE(c, r) { bedHead(c, r, "e"); },
+    bedHeadS(c, r) { bedHead(c, r, "s"); },
+    bedHeadW(c, r) { bedHead(c, r, "w"); },
+    bedSide(c, r) {
+      noise(c, r, ["#a12722", "#b02e28"], 0, 0, 16, 9);
+      noise(c, r, PLANK, 0, 9, 16, 16);
+    },
+    sign(c, r) {
+      noise(c, r, ["#b8975e", "#ad8c55", "#c2a067"]);
+      frame(c, "#735932");
+      c.fillStyle = "#2a1e10";
+      for (const y of [4, 7, 10]) c.fillRect(3, y, 6 + Math.floor(r() * 5), 1);
+    },
+    railZ(c) { rail(c, false, "#7a7a7a"); },
+    railX(c) { rail(c, true, "#7a7a7a"); },
+    pRailZ(c) { rail(c, false, "#e0b81a", true); },
+    pRailX(c) { rail(c, true, "#e0b81a", true); },
+    torch(c) {
+      c.fillStyle = "#6b5132"; c.fillRect(6, 6, 4, 10);
+      c.fillStyle = "#ffd25a"; c.fillRect(6, 0, 4, 6);
+      c.fillStyle = "#fff3b0"; c.fillRect(7, 1, 2, 3);
+    },
+    torchTop(c) { c.fillStyle = "#ffd25a"; c.fillRect(0, 0, 16, 16); c.fillStyle = "#fff3b0"; c.fillRect(4, 4, 8, 8); },
+    rTorch(c) {
+      c.fillStyle = "#6b5132"; c.fillRect(6, 6, 4, 10);
+      c.fillStyle = "#e02a1a"; c.fillRect(6, 0, 4, 6);
+      c.fillStyle = "#ff7a5a"; c.fillRect(7, 1, 2, 3);
+    },
+    rTorchTop(c) { c.fillStyle = "#e02a1a"; c.fillRect(0, 0, 16, 16); },
+    candle(c) {
+      c.fillStyle = "#ece4d0"; c.fillRect(0, 4, 16, 12);
+      c.fillStyle = "#d6ccb4"; c.fillRect(0, 4, 4, 12);
+      c.fillStyle = "#2a2a2a"; c.fillRect(7, 1, 2, 3);
+      c.fillStyle = "#ffd25a"; c.fillRect(6, 0, 4, 2);
+    },
+    candleTop(c) { c.fillStyle = "#ece4d0"; c.fillRect(0, 0, 16, 16); c.fillStyle = "#ffd25a"; c.fillRect(5, 5, 6, 6); },
   };
+
+  function wool(c, r, tones, dark) {
+    noise(c, r, tones);
+    c.fillStyle = dark;
+    for (let k = 0; k < 10; k++) c.fillRect(Math.floor(r() * 15), Math.floor(r() * 16), 2, 1);
+  }
+  // Pflanzen auf durchsichtigem Grund
+  function crop(c, r, greens) {
+    for (const x of [1, 4, 7, 10, 13]) {
+      const h = 3 + Math.floor(r() * 4);
+      for (let y = h; y < 16; y++) {
+        c.fillStyle = pick(r, greens);
+        c.fillRect(x + (y < h + 4 ? (r() < .5 ? -1 : 1) : 0), y, 2, 1);
+      }
+    }
+  }
+  function bloom(c, r, petals, middle) {
+    c.fillStyle = "#3f7a2a"; c.fillRect(7, 6, 2, 10);
+    c.fillStyle = "#4f9a2e"; c.fillRect(4, 11, 3, 2); c.fillRect(9, 9, 3, 2);
+    for (const [x, y] of [[6, 1], [5, 2], [9, 2], [6, 4], [8, 1], [4, 3], [10, 3], [8, 4]]) {
+      c.fillStyle = pick(r, petals); c.fillRect(x, y, 2, 2);
+    }
+    c.fillStyle = middle; c.fillRect(7, 2, 2, 2);
+  }
+  function bedHead(c, r, f) {
+    noise(c, r, ["#a12722", "#b02e28", "#962320"]);
+    c.fillStyle = "#eeeeee";
+    if (f === "n") c.fillRect(1, 1, 14, 6);
+    if (f === "s") c.fillRect(1, 9, 14, 6);
+    if (f === "w") c.fillRect(1, 1, 6, 14);
+    if (f === "e") c.fillRect(9, 1, 6, 14);
+  }
+  function rail(c, alongX, color, powered) {
+    const T = (x, y, w, h) => alongX ? c.fillRect(y, x, h, w) : c.fillRect(x, y, w, h);
+    c.fillStyle = "#6b5132";
+    for (let y = 1; y < 16; y += 4) T(1, y, 14, 2);
+    c.fillStyle = color; T(2, 0, 2, 16); T(12, 0, 2, 16);
+    if (powered) { c.fillStyle = "#b0201a"; T(7, 0, 2, 16); }
+  }
 
   // Gezeichnete Texturen, je Seite unterschiedlich abgedunkelt (Licht von oben)
   const SHADE = { top: 0, south: .2, east: .38, flat: 0 };
@@ -362,11 +581,52 @@
     bookshelf: { name: "Bücherregal", tex: { top: "planks", side: "bookshelf" }, solid: true },
     lectern: { name: "Lesepult", tex: { top: "lectern", side: "planks" }, shape: "lectern" },
     red_carpet: { name: "Roter Teppich", tex: "carpet", shape: "carpet" },
+    white_wool: { name: "Weiße Wolle", tex: "woolWhite", solid: true },
+    red_wool: { name: "Rote Wolle", tex: "woolRed", solid: true },
+    yellow_wool: { name: "Gelbe Wolle", tex: "woolYellow", solid: true },
+    blue_wool: { name: "Blaue Wolle", tex: "woolBlue", solid: true },
+    stone_bricks: { name: "Steinziegel", tex: "stoneBricks", solid: true },
+    cobblestone_wall: { name: "Bruchsteinmauer", tex: "cobble", shape: "wall" },
+    cobblestone_slab: { name: "Bruchsteinstufe", tex: "cobble", shape: "slab" },
+    gravel: { name: "Kies", tex: "gravel", solid: true },
+    dirt: { name: "Erde", tex: "dirt", solid: true, ground: true },
+    stone: { name: "Stein", tex: "stone", solid: true, ground: true },
+    oak_leaves: { name: "Eichenlaub", tex: "leaves", solid: true, ground: true, hint: "Laub vom Baum, wächst von selbst" },
+    farmland: { name: "Ackerboden", tex: { top: "farmTop", side: "dirt" }, shape: "path", ground: true, hint: "Erde mit der Hacke umgraben" },
+    wheat: { name: "Weizenkörner", tex: "wheat", shape: "crop", note: "auf Ackerboden säen" },
+    carrots: { name: "Karotte", tex: "carrots", shape: "crop", note: "auf Ackerboden pflanzen" },
+    potatoes: { name: "Kartoffel", tex: "potatoes", shape: "crop", note: "auf Ackerboden pflanzen" },
+    beetroots: { name: "Rote-Bete-Samen", tex: "beetroots", shape: "crop", note: "auf Ackerboden säen" },
+    sugar_cane: { name: "Zuckerrohr", tex: "cane", shape: "cane", note: "direkt neben Wasser" },
+    poppy: { name: "Mohn", tex: "flowerRed", shape: "flower" },
+    dandelion: { name: "Löwenzahn", tex: "flowerYellow", shape: "flower" },
+    cornflower: { name: "Kornblume", tex: "flowerBlue", shape: "flower" },
+    allium: { name: "Zierlauch", tex: "flowerPurple", shape: "flower" },
+    lily_pad: { name: "Seerose", tex: "lily", shape: "carpet", note: "nur auf Wasser" },
+    pumpkin: { name: "Kürbis", tex: { top: "pumpkinTop", side: "pumpkinSide" }, solid: true },
+    carved_pumpkin: { name: "Geschnitzter Kürbis", tex: { top: "pumpkinTop", side: "pumpkinSide", front: "pumpkinFace" }, solid: true, note: "Schere am Kürbis benutzen" },
+    melon: { name: "Melone", tex: { top: "melonTop", side: "melonSide" }, solid: true },
+    beehive: { name: "Bienenstock", tex: { top: "hiveTop", side: "hiveSide", front: "hiveFront" }, solid: true, note: "Bienen kommen von selbst" },
+    loom: { name: "Webstuhl", tex: { top: "loomTop", side: "loomSide" }, solid: true },
+    smoker: { name: "Räucherofen", tex: { top: "smokerTop", side: "smokerSide", front: "smokerFront" }, solid: true },
+    brewing_stand: { name: "Braustand", tex: { top: "brewBase", side: "brewBase" }, shape: "brewing" },
+    enchanting_table: { name: "Zaubertisch", tex: { top: "enchantTop", side: "enchantSide" }, shape: "enchant" },
+    red_bed: { name: "Rotes Bett", tex: { top: "bedFoot", headBy: { n: "bedHeadN", e: "bedHeadE", s: "bedHeadS", w: "bedHeadW" }, side: "bedSide" }, shape: "bed", perItem: 2 },
+    oak_sign: { name: "Schild", tex: { top: "planks", side: "planks", front: "sign" }, shape: "sign", note: "Text beim Setzen eingeben" },
+    rail: { name: "Schiene", tex: { topBy: { n: "railZ", s: "railZ", e: "railX", w: "railX" }, side: "metal" }, shape: "rail" },
+    powered_rail: { name: "Antriebsschiene", tex: { topBy: { n: "pRailZ", s: "pRailZ", e: "pRailX", w: "pRailX" }, side: "metal" }, shape: "rail" },
+    torch: { name: "Fackel", tex: { top: "torchTop", side: "torch" }, shape: "torch", glow: true },
+    redstone_torch: { name: "Redstone-Fackel", tex: { top: "rTorchTop", side: "rTorch" }, shape: "torch" },
+    candle: { name: "Kerze", tex: { top: "candleTop", side: "candle" }, shape: "candle", glow: true },
   };
-  const texKey = (block, face, facing, dir) => {
+  const texKey = (block, face, facing, dir, part) => {
     const t = BLOCKS[block].tex;
     if (typeof t === "string") return t;
-    if (face === "top") return t.top;
+    if (face === "top") {
+      if (t.topBy) return t.topBy[facing || "n"];
+      if (part === "head" && t.headBy) return t.headBy[facing || "n"];
+      return t.top;
+    }
     if (t.front && facing && facing === dir) return t.front;
     return t.side;
   };
@@ -382,7 +642,7 @@
         if (ch === "." || ch === " ") return null;
         const p = build.palette[ch];
         if (!p || !BLOCKS[p.block]) return null;
-        return { block: p.block, facing: p.facing, half: p.half, hanging: p.hanging };
+        return { block: p.block, facing: p.facing, half: p.half, hanging: p.hanging, part: p.part };
       })));
     }
     const mats = materials(cells);
@@ -411,6 +671,7 @@
 
   // --- Formen als Quader (Koordinaten innerhalb eines Blocks, 0 bis 1) -------
   const FENCE_LINK = ["oak_fence", "oak_fence_gate"];
+  const WALL_LINK = ["cobblestone_wall", "oak_fence_gate"];
   const PANE_LINK = ["glass_pane", "oak_door"];
   const CHAIN = { top: "metal", side: "metal" };
 
@@ -484,6 +745,40 @@
         return [box(.3125, 0, .3125, .6875, .375, .6875), box(.4375, .375, .4375, .5625, .8, .5625, { top: "flower", side: "flower" })];
       case "path":
         return [box(0, 0, 0, 1, .9375, 1)];
+      case "wall": {
+        const out = [box(.25, 0, .25, .75, 1, .75)];
+        if (solidOrSame(0, -1, WALL_LINK)) out.push(box(.3125, 0, 0, .6875, .8125, .25));
+        if (solidOrSame(0, 1, WALL_LINK)) out.push(box(.3125, 0, .75, .6875, .8125, 1));
+        if (solidOrSame(-1, 0, WALL_LINK)) out.push(box(0, 0, .3125, .25, .8125, .6875));
+        if (solidOrSame(1, 0, WALL_LINK)) out.push(box(.75, 0, .3125, 1, .8125, .6875));
+        return out;
+      }
+      case "crop":
+      case "cane": {
+        const h = b.shape === "cane" ? 1 : .875;
+        return [box(.22, 0, 0, .28, h, 1), box(.72, 0, 0, .78, h, 1), box(0, 0, .22, 1, h, .28), box(0, 0, .72, 1, h, .78)];
+      }
+      case "flower":
+        return [box(.47, 0, .15, .53, .75, .85), box(.15, 0, .47, .85, .75, .53)];
+      case "rail":
+        return [box(0, 0, 0, 1, .0625, 1)];
+      case "torch":
+        return [box(.4375, 0, .4375, .5625, .625, .5625)];
+      case "candle":
+        return [box(.4375, 0, .4375, .5625, .375, .5625)];
+      case "brewing":
+        return [box(.125, 0, .125, .875, .125, .875), box(.4375, .125, .4375, .5625, .875, .5625, { top: "blazeRod", side: "blazeRod" })];
+      case "enchant":
+        return [box(0, 0, 0, 1, .75, 1)];
+      case "bed":
+        return [box(0, 0, 0, 1, .5625, 1)];
+      case "sign": {
+        const f = cell.facing || "s";
+        if (f === "s") return [box(0, .28, 0, 1, .78, .125)];
+        if (f === "n") return [box(0, .28, .875, 1, .78, 1)];
+        if (f === "e") return [box(0, .28, 0, .125, .78, 1)];
+        return [box(.875, .28, 0, 1, .78, 1)];
+      }
       case "liquid":
         return [box(0, 0, 0, 1, .875, 1)];
       case "carpet":
@@ -550,7 +845,7 @@
       const full = def.solid || def.liquid;
       for (const b of shapeBoxes(cell, at)) {
         faces.push({
-          x, y, z, b, block: cell.block, facing: cell.facing,
+          x, y, z, b, block: cell.block, facing: cell.facing, part: cell.part,
           top: !(full && covers(def, cell.block, x, y + 1, z)),
           east: !(full && covers(def, cell.block, x + 1, y, z)),
           south: !(full && covers(def, cell.block, x, y, z + 1)),
@@ -575,7 +870,7 @@
     for (const f of faces) {
       const { x, y, z, b } = f;
       const X0 = x + b.x0, X1 = x + b.x1, Y0 = y + b.y0, Y1 = y + b.y1, Z0 = z + b.z0, Z1 = z + b.z1;
-      const tk = (side, dir) => b.tex ? (side === "top" ? b.tex.top : b.tex.side) : texKey(f.block, side, f.facing, dir);
+      const tk = (side, dir) => b.tex ? (side === "top" ? b.tex.top : b.tex.side) : texKey(f.block, side, f.facing, dir, f.part);
       if (f.east) face(texture(tk("side", "e"), "east"), P(X1, Y1, Z1), P(X1, Y1, Z0), P(X1, Y0, Z1),
         (1 - b.z1) * 16, (1 - b.y1) * 16, (b.z1 - b.z0) * 16, (b.y1 - b.y0) * 16);
       if (f.south) face(texture(tk("side", "s"), "south"), P(X0, Y1, Z1), P(X1, Y1, Z1), P(X0, Y0, Z1),
@@ -603,8 +898,9 @@
   // Einzelner Block als Symbol (für Materialliste und Legende)
   const iconCache = new Map();
   function icon(cellIn) {
-    const cell = { block: cellIn.block, half: cellIn.half, hanging: cellIn.hanging, facing: BLOCKS[cellIn.block].tex.front ? "s" : "w" };
-    const id = [cell.block, cell.half, cell.hanging].join(":");
+    const def = BLOCKS[cellIn.block];
+    const cell = { block: cellIn.block, half: cellIn.half, hanging: cellIn.hanging, part: cellIn.part, facing: def.tex.front || def.shape === "sign" ? "s" : "w" };
+    const id = [cell.block, cell.half, cell.hanging, cell.part].join(":");
     if (iconCache.has(id)) return iconCache.get(id);
     const cv = document.createElement("canvas");
     cv.style.cssText = "position:absolute;left:-9999px;width:48px;height:48px";
@@ -641,7 +937,7 @@
         const below = y > 0 && cells[y - 1][z][x];
         if (below) {
           ctx.globalAlpha = .18;
-          ctx.drawImage(texture(texKey(below.block, "top"), "top"), px, pz, c, c);
+          ctx.drawImage(texture(texKey(below.block, "top", below.facing, null, below.part), "top"), px, pz, c, c);
           ctx.globalAlpha = 1;
         }
         continue;
@@ -662,11 +958,11 @@
     }
   }
 
-  const INSET = { lantern: 4, bell: 3, pot: 4, chest: 1, anvil: 2, grindstone: 3 };
+  const INSET = { lantern: 4, bell: 3, pot: 4, chest: 1, anvil: 2, grindstone: 3, crop: 1, cane: 1, flower: 2, torch: 5, candle: 5, brewing: 2 };
 
   function drawPlanCell(ctx, cell, px, pz, c, near) {
     const def = BLOCKS[cell.block];
-    const top = texture(texKey(cell.block, "top"), "top");
+    const top = texture(texKey(cell.block, "top", cell.facing, null, cell.part), "top");
     const side = texture(texKey(cell.block, "side"), "flat");
     const t = n => Math.round(c * n / 16);
     const dashed = () => {
@@ -755,14 +1051,42 @@
         if (f === "e") ctx.fillRect(px + c - t(3), pz + t(1), t(3), c - t(2));
         break;
       }
+      case "wall": {
+        ctx.fillStyle = "#7e7e7e";
+        const link = n => n && (WALL_LINK.includes(n.block) || BLOCKS[n.block].solid);
+        ctx.fillRect(px + t(4), pz + t(4), t(8), t(8));
+        if (link(near(0, -1))) ctx.fillRect(px + t(5), pz, t(6), t(4));
+        if (link(near(0, 1))) ctx.fillRect(px + t(5), pz + t(12), t(6), c - t(12));
+        if (link(near(-1, 0))) ctx.fillRect(px, pz + t(5), t(4), t(6));
+        if (link(near(1, 0))) ctx.fillRect(px + t(12), pz + t(5), c - t(12), t(6));
+        ctx.strokeStyle = "#4a4a4a"; ctx.lineWidth = 1;
+        ctx.strokeRect(px + t(4) + .5, pz + t(4) + .5, t(8) - 1, t(8) - 1);
+        break;
+      }
+      case "sign": {
+        ctx.fillStyle = "#b8975e";
+        const f = cell.facing || "s";
+        if (f === "s") ctx.fillRect(px, pz, c, t(3));
+        if (f === "n") ctx.fillRect(px, pz + c - t(3), c, t(3));
+        if (f === "e") ctx.fillRect(px, pz, t(3), c);
+        if (f === "w") ctx.fillRect(px + c - t(3), pz, t(3), c);
+        arrow(f, "rgba(60, 40, 20, .85)");
+        break;
+      }
       case "lantern":
       case "bell":
       case "pot":
       case "chest":
       case "anvil":
-      case "grindstone": {
+      case "grindstone":
+      case "crop":
+      case "cane":
+      case "flower":
+      case "torch":
+      case "candle":
+      case "brewing": {
         const i = INSET[def.shape];
-        const img = def.shape === "lantern" ? side : top;
+        const img = ["lantern", "crop", "cane", "flower", "torch", "candle"].includes(def.shape) ? side : top;
         if (cell.hanging) {
           ctx.strokeStyle = "rgba(255, 255, 255, .45)";
           ctx.lineWidth = Math.max(1, c / 16);
@@ -777,6 +1101,7 @@
         ctx.drawImage(top, px, pz, c, c);
         if (def.tex.front && cell.facing) arrow(cell.facing, "rgba(255, 255, 255, .7)");
         if (def.shape === "lectern" && cell.facing) arrow(cell.facing, "rgba(60, 40, 20, .8)");
+        if (def.shape === "bed" && cell.facing) arrow(cell.facing, "rgba(255, 255, 255, .75)");
     }
   }
 
@@ -786,6 +1111,8 @@
     if (def.shape === "stairs" && cell.half === "top") return "verkehrt herum";
     if (def.shape === "slab" && cell.half === "top") return "obere Hälfte";
     if (cell.hanging) return "hängend";
+    if (cell.part === "head") return "Kopfende";
+    if (cell.part === "foot") return "Fußende";
     return "";
   }
   function variantName(cell) {
@@ -797,8 +1124,12 @@
     const def = BLOCKS[cell.block];
     if (def.shape === "stairs") return "hohe Stufe nach " + DIRS[cell.facing];
     if (def.shape === "ladder") return "hängt an der Wand im " + DIRS[cell.facing || "n"];
+    if (def.shape === "sign") return "Schrift zeigt nach " + DIRS[cell.facing || "s"];
+    if (def.shape === "bed") return "Kopfende nach " + DIRS[cell.facing || "n"];
+    if (def.shape === "rail") return "läuft nach " + (cell.facing === "e" || cell.facing === "w" ? "Osten und Westen" : "Norden und Süden");
     if (cell.hanging) return "hängt an der Decke";
     if ((def.tex.front || def.shape === "lectern") && cell.facing) return "Vorderseite nach " + DIRS[cell.facing];
+    if (def.hint) return def.hint;
     if (def.ground) return "vorhandener Boden";
     return "";
   }
@@ -861,11 +1192,12 @@
     cv.setAttribute("aria-hidden", "true");
     slot.append(cv);
     const body = el("span", "mb-card-body");
+    if (b.category) body.append(el("span", "mb-card-cat", b.category));
     body.append(el("span", "mb-card-title", b.title));
     if (!small) body.append(el("span", "mb-card-text", b.tagline));
     body.append(el("span", "mb-card-meta", `${m.W} × ${m.D} · ${m.H} Ebenen · ${de(m.total)} Blöcke · ${b.difficulty}`));
     a.append(slot, body);
-    return { a, draw: () => drawIso(cv, m, { pad: small ? 6 : 14 }) };
+    return { a, m, draw: () => { if (!a.hidden) drawIso(cv, m, { pad: small ? 6 : 14 }); } };
   }
 
   function renderCards(container, list, small) {
@@ -874,6 +1206,7 @@
     const drawAll = () => cards.forEach(c => c.draw());
     requestAnimationFrame(drawAll);
     new ResizeObserver(drawAll).observe(container);
+    return cards;
   }
 
   function renderBuild(model) {
@@ -1082,44 +1415,23 @@
     // Alte Links wie minecraft-bauwerke#dorf-leuchtturm weiterleiten
     const old = decodeURIComponent(location.hash.slice(1));
     if (models.some(m => m.build.id === old)) { location.replace(link(old)); return; }
-    renderCards(overviewEl, models, false);
-    renderIdeas(document.getElementById("mb-ideas"), document.getElementById("mb-idea-filter"));
+    const cards = renderCards(overviewEl, models, false);
+    const filterEl = document.getElementById("mb-filter");
+    if (filterEl) renderFilter(filterEl, cards);
   }
 
-  // Ideenkiste: Ideen ohne Bauplan, filterbar nach Kategorie
-  function renderIdeas(container, filterEl) {
-    const ideas = window.MC_IDEAS || [];
-    if (!container || !ideas.length) return;
-    const cards = ideas.map(idea => {
-      const li = el("li", "mb-idea");
-      li.dataset.category = idea.category;
-      const head = el("div", "mb-idea-head");
-      const slot = el("span", "mb-slot-item mb-idea-icon");
-      if (BLOCKS[idea.icon]) {
-        const img = el("img"); img.src = icon({ block: idea.icon }); img.alt = ""; img.width = img.height = 40;
-        slot.append(img);
-      }
-      const titles = el("div", "mb-idea-titles");
-      titles.append(el("h3", "mb-idea-title", idea.title), el("p", "mb-idea-meta", `${idea.category} · ${idea.size} · ${idea.difficulty}`));
-      head.append(slot, titles);
-      const mats = el("ul", "mb-idea-mats");
-      mats.setAttribute("aria-label", "Material");
-      for (const m of idea.materials || []) mats.append(el("li", null, m));
-      li.append(head, el("p", "mb-idea-text", idea.text), mats);
-      if (idea.tip) li.append(el("p", "mb-idea-tip", idea.tip));
-      return li;
-    });
-    container.replaceChildren(...cards);
-
-    if (!filterEl) return;
-    const cats = ["Alle", ...new Set(ideas.map(i => i.category))];
+  // Filter nach Kategorie über den Karten der Übersicht
+  function renderFilter(filterEl, cards) {
+    const cats = ["Alle", ...new Set(models.map(m => m.build.category).filter(Boolean))];
+    const counts = c => c === "Alle" ? models.length : models.filter(m => m.build.category === c).length;
     const buttons = cats.map(cat => {
-      const btn = el("button", "mc-btn mb-filter", cat);
+      const btn = el("button", "mc-btn mb-filter", `${cat} (${counts(cat)})`);
       btn.type = "button";
       btn.setAttribute("aria-pressed", String(cat === "Alle"));
       btn.addEventListener("click", () => {
         buttons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-        cards.forEach(c => { c.hidden = cat !== "Alle" && c.dataset.category !== cat; });
+        cards.forEach(c => { c.a.hidden = cat !== "Alle" && c.m.build.category !== cat; });
+        cards.forEach(c => { if (!c.a.hidden) c.draw(); });
       });
       return btn;
     });
@@ -1148,6 +1460,10 @@
     if (canon) canon.href = `https://justin-priem.de/${link(b.id)}`;
     renderBuild(model);
     const more = document.getElementById("mb-more");
-    if (more) renderCards(more, models.filter(m => m !== model), true);
+    if (more) {
+      const others = models.filter(m => m !== model);
+      const same = others.filter(m => m.build.category === b.category);
+      renderCards(more, [...same, ...others.filter(m => !same.includes(m))].slice(0, 8), true);
+    }
   }
 })();

@@ -63,6 +63,51 @@ PAL = {
     "S": {"block": "bookshelf"},
     "k": {"block": "lectern", "facing": "s"},
     "r": {"block": "red_carpet"},
+    "a": {"block": "white_wool"},
+    "c": {"block": "red_wool"},
+    "d": {"block": "yellow_wool"},
+    "f": {"block": "blue_wool"},
+    "h": {"block": "farmland"},
+    "i": {"block": "wheat"},
+    "l": {"block": "carrots"},
+    "o": {"block": "potatoes"},
+    "p": {"block": "beetroots"},
+    "q": {"block": "pumpkin"},
+    "t": {"block": "carved_pumpkin", "facing": "s"},
+    "u": {"block": "melon"},
+    "y": {"block": "beehive", "facing": "s"},
+    "z": {"block": "poppy"},
+    "0": {"block": "dandelion"},
+    "1": {"block": "cornflower"},
+    "3": {"block": "allium"},
+    "5": {"block": "loom"},
+    "7": {"block": "smoker", "facing": "s"},
+    "9": {"block": "brewing_stand"},
+    "!": {"block": "enchanting_table"},
+    "[": {"block": "red_bed", "facing": "n", "part": "head"},
+    "]": {"block": "red_bed", "facing": "n", "part": "foot"},
+    ";": {"block": "oak_sign", "facing": "s"},
+    ":": {"block": "oak_sign", "facing": "n"},
+    "+": {"block": "oak_sign", "facing": "e"},
+    "-": {"block": "oak_sign", "facing": "w"},
+    "&": {"block": "stone_bricks"},
+    "@": {"block": "cobblestone_wall"},
+    ",": {"block": "cobblestone_slab"},
+    "?": {"block": "gravel"},
+    "(": {"block": "rail", "facing": "n"},
+    ")": {"block": "rail", "facing": "e"},
+    "{": {"block": "powered_rail", "facing": "n"},
+    "}": {"block": "redstone_torch"},
+    "'": {"block": "torch"},
+    "/": {"block": "lily_pad"},
+    "$": {"block": "sugar_cane"},
+    "I": {"block": "oak_leaves"},
+    "`": {"block": "dirt"},
+    "ö": {"block": "stone"},
+    "ü": {"block": "candle"},
+    "ä": {"block": "ladder", "facing": "w"},
+    "ň": st("cobblestone_stairs", "n", "top"), "ě": st("cobblestone_stairs", "e", "top"),
+    "š": st("cobblestone_stairs", "s", "top"), "ŵ": st("cobblestone_stairs", "w", "top"),
 }
 
 
@@ -358,6 +403,9 @@ def townhall():
     return b.rows()
 
 
+# --- Weitere Bauwerke (Ideenkiste) ----------------------------------------------
+exec(open(os.path.join(HERE, "more_builds.py"), encoding="utf-8").read())
+
 # --- Texte -----------------------------------------------------------------------
 LH = json.load(open(os.path.join(HERE, "lighthouse-meta.json"), encoding="utf-8"))
 
@@ -489,7 +537,15 @@ BUILDS = [
             "Die Treppenstühle drehst du, indem du von der passenden Seite aus baust: die hohe Lehne zeigt immer von dir weg.",
         ],
     }, townhall()),
-]
+] + MORE
+
+CATEGORY = {
+    "dorf-leuchtturm": "Wege & Wasser", "schweinestall": "Tiere", "dorfbeleuchtung": "Dorfleben",
+    "schmiede": "Handwerk", "rathaus": "Dorfleben",
+}
+for meta, _ in BUILDS:
+    if "category" not in meta:
+        meta["category"] = CATEGORY[meta["id"]]
 
 
 def emit():
